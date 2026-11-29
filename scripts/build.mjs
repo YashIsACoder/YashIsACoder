@@ -6,6 +6,8 @@
 //   content/courses/courses.json   the list of courses (reviewed or not)
 //   docs/index.html          blog cards + course table are refreshed between markers
 //   docs/feed.xml            RSS
+//   docs/og/*.png            the picture shown when a page is shared (scripts/og.mjs)
+//   docs/sitemap.xml         every public page, for search engines
 //
 // LaTeX is typeset here with KaTeX, so pages need no maths JavaScript.
 //   npm run build            (add --drafts to include drafts)
@@ -17,6 +19,8 @@ import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
 import katex from 'katex';
 import { createRenderer, frontMatter, esc, slugify, readTime } from '../docs/assets/js/md.js';
+import { ogPNG } from './og.mjs';
+import { PROJECTS } from '../docs/assets/js/projects.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = path.join(ROOT, 'docs');
@@ -27,6 +31,33 @@ const DRAFTS = process.argv.includes('--drafts');
 const render = createRenderer({ marked, katex, assetBase: '../../' });   // posts live at blog/<slug>/
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const nice = (d) => { const [y, m, day] = d.split('-').map(Number); return `${day} ${MONTHS[m - 1]} ${y}`; };
+const PROFILES = ['https://github.com/YashIsACoder', 'https://www.linkedin.com/in/yashwanth-madan-7ab57b282'];
+const PERSON = { '@type': 'Person', name: AUTHOR, url: SITE, sameAs: PROFILES };
+
+// share images: written to docs/og/<name>.png, linked from the page's head
+const OG_MADE = new Set();
+function og(name, opts) {
+  const file = `og/${name}.png`;
+  fs.mkdirSync(path.join(DOCS, 'og'), { recursive: true });
+  fs.writeFileSync(path.join(DOCS, file), ogPNG(opts));
+  OG_MADE.add(file);
+  return file;
+}
+// the tags that make a shared link show a title, summary and picture, and tell search engines what the page is
+function shareTags({ title, description, url, image, type = 'website', jsonld }) {
+  return [
+    `<meta property="og:type" content="${type}">`,
+    `<meta property="og:site_name" content="${AUTHOR}">`,
+    url ? `<meta property="og:url" content="${esc(url)}">` : '',
+    image ? `<meta property="og:image" content="${SITE}${image}">\n  <meta property="og:image:width" content="1200">\n  <meta property="og:image:height" content="630">\n  <meta property="og:image:alt" content="${esc(title)}">` : '',
+    `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">`,
+    `<meta name="twitter:title" content="${esc(title)}">`,
+    `<meta name="twitter:description" content="${esc(description)}">`,
+    image ? `<meta name="twitter:image" content="${SITE}${image}">` : '',
+    jsonld ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...jsonld }).replace(/</g, '\\u003c')}</script>` : ''
+  ].filter(Boolean).join('\n  ');
+}
+
 const inlineTex = (src) => { const m = String(src || '').match(/^\$(.+)\$$/); return m ? katex.renderToString(m[1], { throwOnError: false }) : esc(src); };
 
 // ------------------------------------------------------------ read content
@@ -50,7 +81,7 @@ function load(dir, kind) {
 // ------------------------------------------------------------ page shell
 const themeScript = `<script>(function(){var t=null;try{t=localStorage.getItem('yash-theme')}catch(e){}var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';try{if(localStorage.getItem('yash-owner')==='1')document.documentElement.classList.add('is-owner')}catch(e){}})()</script>`;
 
-export function shell({ title, description, base, url, active, body, scripts = ['posts.js', 'tables.js'], noindex = false, bodyAttrs = '', mainClass = '' }) {
+export function shell({ title, description, base, url, active, body, scripts = ['posts.js', 'tables.js'], noindex = false, bodyAttrs = '', mainClass = '', image = '', type = 'website', jsonld = null, serif = false }) {
   const nav = [['work', 'Work', `${base}#work`], ['research', 'Research', `${base}research/`], ['projects', 'Projects', `${base}#projects`], ['blog', 'Writing', `${base}blog/`], ['courses', 'Courses', `${base}courses/`], ['cv', 'CV', `${base}cv.pdf`]];
   return `<!doctype html>
 <html lang="en" data-theme="light">
@@ -63,10 +94,12 @@ export function shell({ title, description, base, url, active, body, scripts = [
   <meta property="og:description" content="${esc(description)}">
   ${noindex ? '<meta name="robots" content="noindex, nofollow">' : ''}
   ${url ? `<link rel="canonical" href="${esc(url)}">` : ''}
+  ${noindex ? '' : shareTags({ title, description, url, image, type, jsonld })}
   <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/rss+xml" title="Yashwanth Madan: writing" href="${base}feed.xml">
   ${themeScript}
   <link rel="preload" href="${base}assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  ${serif ? `<link rel="preload" href="${base}assets/fonts/newsreader-latin-text-normal.woff2" as="font" type="font/woff2" crossorigin>` : ''}
   <link rel="stylesheet" href="${base}assets/katex/katex.min.css">
   <link rel="stylesheet" href="${base}assets/css/site.css">
   <script type="module" src="${base}assets/js/site.js"></script>
@@ -79,7 +112,7 @@ export function shell({ title, description, base, url, active, body, scripts = [
     <nav class="site-nav" aria-label="Sections">
       ${nav.map(([id, label, href]) => `<a href="${href}"${active === id ? ' aria-current="page"' : ''}>${label}</a>`).join('\n      ')}
       <a href="${base}write/" data-owner${active === 'write' ? ' aria-current="page"' : ''}>Write</a>
-    </nav>
+      <button type="button" class="site-search" data-cmdk aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span><kbd>⌘K</kbd></button></nav>
   </header>
   <main id="main" class="wrap${mainClass ? ' ' + mainClass : ''}">
 ${body}
@@ -136,7 +169,7 @@ function courseTable(courses, reviews, base) {
     const action = c.review ? `<a class="read" href="${base}courses/${c.review.slug}/">Read the review</a>` : '<span class="todo">Not yet</span>';
     const subj = main.includes(c.code.slice(0, 4)) ? c.code.slice(0, 4) : 'other';
     const start = c.term !== prevTerm; prevTerm = c.term;
-    return `<tr${start ? ' class="is-term-start"' : ''} data-term="${termKey(c.term)}" data-code="${esc(c.code)}" data-name="${esc(c.name.toLowerCase())}" data-status="${st.order}" data-subject="${subj}" data-state="${key}"><td class="term">${esc(c.term || '')}</td><td class="code">${esc(c.code)}</td><td class="name">${esc(c.name)}${c.note ? `<small>${esc(c.note)}</small>` : ''}</td><td><span class="status status--${key}">${st.label}</span></td><td>${meter(c.review?.difficulty)}</td><td>${meter(c.review?.enjoyment)}</td><td>${action}</td></tr>`;
+    return `<tr id="${esc(c.code)}"${start ? ' class="is-term-start"' : ''} data-term="${termKey(c.term)}" data-code="${esc(c.code)}" data-name="${esc(c.name.toLowerCase())}" data-status="${st.order}" data-subject="${subj}" data-state="${key}"><td class="term">${esc(c.term || '')}</td><td class="code">${esc(c.code)}</td><td class="name">${esc(c.name)}${c.note ? `<small>${esc(c.note)}</small>` : ''}</td><td><span class="status status--${key}">${st.label}</span></td><td>${meter(c.review?.difficulty)}</td><td>${meter(c.review?.enjoyment)}</td><td>${action}</td></tr>`;
   }).join('');
   const sortTh = (k, label) => `<th scope="col"${k === 'term' ? ' aria-sort="descending"' : ''}><button type="button" data-sort="${k}">${label}</button></th>`;
   const filters = ['all', ...main, 'other'].filter((f) => f !== 'other' || list.some((c) => !main.includes(c.code.slice(0, 4))));
@@ -181,7 +214,9 @@ function postPage(p, older, newer, section) {
         </footer>
       </article>
     </div>`;
-  return shell({ title: `${p.title}: Yashwanth Madan`, description: p.summary || p.title, base, url, active: section, body });
+  const image = og(`${section}-${p.slug}`, { kicker: isReview ? `Course review, ${p.course}` : 'Writing', title: p.title, sub: p.summary, meta: `${nice(p.date)}, ${readTime(p.words)}` });
+  const jsonld = { '@type': 'BlogPosting', headline: p.title, description: p.summary || p.title, datePublished: p.date, author: PERSON, url, image: SITE + image, keywords: p.tags.join(', '), mainEntityOfPage: url };
+  return shell({ title: `${p.title}: Yashwanth Madan`, description: p.summary || p.title, base, url, active: section, body, image, type: 'article', jsonld, serif: true });
 }
 
 // Edit and Delete for each post, shown only on the owner's devices.
@@ -197,7 +232,8 @@ function blogIndex(posts) {
       <div class="filters" role="group" aria-label="Filter by tag" data-filters><button type="button" data-filter="all" aria-pressed="true">All</button>${tags.map((t) => `<button type="button" data-filter="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>
       <ul class="postlist postlist--writing">${posts.map((p, i) => `${i > 0 && p.date.slice(0, 4) !== posts[i - 1].date.slice(0, 4) ? `<li class="postlist__year" aria-hidden="true">${p.date.slice(0, 4)}</li>` : ''}<li class="${i === 0 ? 'is-lead' : ''}" data-tags="${esc(p.tags.join(' '))}" data-post="${esc(p.source)}"><a href="${p.slug}/"><span class="d">${nice(p.date)}</span><span class="t">${esc(p.title)}</span><span class="r">${readTime(p.words)}</span>${p.summary ? `<span class="s">${esc(p.summary)}</span>` : ''}${p.tags.length ? `<span class="g">${p.tags.map(esc).join(', ')}</span>` : ''}</a>${ownerActions(p, base)}</li>`).join('')}</ul>
     </section>`;
-  return shell({ title: 'Writing: Yashwanth Madan', description: 'Notes on C++, algorithms, statistics, markets and solar cars.', base, url: `${SITE}blog/`, active: 'blog', body });
+  const image = og('writing', { kicker: 'Writing', title: 'Notes on C++, algorithms, statistics, markets and solar cars', meta: `${posts.length} post${posts.length === 1 ? '' : 's'}` });
+  return shell({ title: 'Writing: Yashwanth Madan', description: 'Notes on C++, algorithms, statistics, markets and solar cars.', base, url: `${SITE}blog/`, active: 'blog', body, image, jsonld: { '@type': 'Blog', name: 'Yashwanth Madan: writing', url: `${SITE}blog/`, author: PERSON } });
 }
 
 function coursesIndex(courses, reviews) {
@@ -208,7 +244,8 @@ function coursesIndex(courses, reviews) {
       ${courseTable(courses, reviews, base)}
       ${reviews.length ? `<ul class="postlist">${reviews.map((r) => `<li data-post="${esc(r.source)}"><a href="${r.slug}/"><span class="d">${esc(r.course)}</span><span class="t">${esc(r.title)}</span><span class="r">${readTime(r.words)}</span>${r.summary ? `<span class="s">${esc(r.summary)}</span>` : ''}</a>${ownerActions(r, base)}</li>`).join('')}</ul>` : ''}
     </section>`;
-  return shell({ title: 'Courses: Yashwanth Madan', description: 'Every UNSW course I have taken, with honest reviews.', base, url: `${SITE}courses/`, active: 'courses', body });
+  const image = og('courses', { kicker: 'Courses', title: 'Every UNSW course I have taken, with honest reviews', meta: `${courses.length} courses, ${reviews.length} review${reviews.length === 1 ? '' : 's'}` });
+  return shell({ title: 'Courses: Yashwanth Madan', description: 'Every UNSW course I have taken, with honest reviews.', base, url: `${SITE}courses/`, active: 'courses', body, image });
 }
 
 // hand-written TeX: <span class="tex [tex--display]" data-tex="..."><!--tex-->…<!--/tex--></span>
@@ -223,7 +260,9 @@ function handPage(name) {
   const m = src.match(/^<!--\s*(\{[\s\S]*?\})\s*-->\n?/);
   if (!m) throw new Error(`content/pages/${name}.html: first line must be a JSON comment`);
   const meta = JSON.parse(m[1]);
-  return shell({ ...meta, body: typeset(src.slice(m[0].length)) });
+  // a share image for public pages; "ogTitle"/"ogKicker" in the JSON header override the defaults
+  const image = meta.noindex ? '' : og(name, { kicker: meta.ogKicker || '', title: meta.ogTitle || meta.title.replace(/: Yashwanth Madan$/, ''), sub: meta.description });
+  return shell({ ...meta, image, body: typeset(src.slice(m[0].length)) });
 }
 
 function feed(items) {
@@ -317,8 +356,40 @@ function main() {
 
   const homePath = path.join(DOCS, 'index.html');
   let home = fs.readFileSync(homePath, 'utf8');
+  // the homepage's share tags, from its own title and headline
+  const h1 = unesc((home.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || AUTHOR).replace(/<[^>]+>/g, '').trim();
+  const homeDesc = unesc((home.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '');
+  const homeImage = og('home', { kicker: SITE.replace(/^https:\/\//, '').replace(/\/$/, ''), title: h1 });
+  const homeTags = shareTags({ title: AUTHOR, description: homeDesc, url: SITE, image: homeImage, jsonld: { ...PERSON, description: homeDesc, affiliation: { '@type': 'CollegeOrUniversity', name: 'UNSW Sydney' }, knowsAbout: ['C++', 'Python', 'Gaussian processes', 'Algorithms', 'Statistics', 'Time series', 'Machine learning'] } });
+  home = home.replace(/\n  <!-- share:start -->[\s\S]*?<!-- share:end -->/, '').replace(/(\n  <link rel="canonical"[^>]*>)/, `$1\n  <!-- share:start -->\n  ${homeTags}\n  <!-- share:end -->`);
   home = home.replace(/<!-- blog:start -->[\s\S]*?<!-- blog:end -->/, `<!-- blog:start -->\n${posts.slice(0, 4).map((p) => card(p, '')).join('\n')}\n<!-- blog:end -->`);
   fs.writeFileSync(homePath, typeset(home));
+
+  // what the quick-jump search (⌘K) looks through: urls are relative to the site root
+  const byCode = new Map(reviews.map((r) => [String(r.course).toUpperCase(), r]));
+  const search = [
+    ...[['Work', '#work', 'Commonwealth Bank, Sunswift Racing, Sydney Swans, UNSW', 'cba data science intern gaussian process bond auctions time series sunswift solar car race strategy swans aws data engineering tutor comp3110 datathon experience jobs'],
+      ['Research', 'research/', 'Skipping the work: pruning Karp’s algorithm', 'karp minimum mean cycle deterministic mdp markov decision process algorithms proofs comp3821 howard'],
+      ['Projects', '#projects', 'Things I have built', 'c++ python code github'],
+      ['Writing', 'blog/', 'Every post', 'blog posts articles'],
+      ['Courses', 'courses/', 'Every UNSW course, with reviews', 'unsw subjects reviews wam'],
+      ['Bond auctions, live', '#stage-bond', 'A Gaussian process learning from simulated tenders', 'gaussian process gp bond auction tender yield demo'],
+      ['Best cycle game', '#stage-cycle', 'Find the loop with the highest average weight', 'algorithms karp graph game demo minigame'],
+      ['ECM, live', '#stage-ecm', 'A solar car driving a 240 km stage', 'energy model solar car sunswift demo']]
+      .map(([t, u, s, tags]) => ({ k: 'Section', t, u, s, tags })),
+    ...posts.map((p) => ({ k: 'Post', t: p.title, u: `blog/${p.slug}/`, s: p.summary || '', d: p.date, tags: p.tags.join(' ') })),
+    ...reviews.map((r) => ({ k: 'Course review', t: r.title, u: `courses/${r.slug}/`, s: `${r.course}${r.summary ? `: ${r.summary}` : ''}`, d: r.date, tags: r.course })),
+    ...courses.filter((c) => !byCode.has(c.code.toUpperCase())).map((c) => ({ k: 'Course', t: `${c.code} ${c.name}`, u: `courses/#${c.code}`, s: c.term || '' })),
+    ...PROJECTS.map((p) => ({ k: 'Project', t: p.name, u: `#p/${p.id}`, s: p.one, tags: p.lang }))
+  ];
+  write('assets/data/search.json', JSON.stringify(search));
+
+  // a sitemap of every public page (robots.txt only counts at the domain root, which this repo doesn't own)
+  const urls = [['', null], ['research/', null], ['blog/', posts[0]?.date], ['courses/', reviews[0]?.date],
+    ...posts.map((p) => [`blog/${p.slug}/`, p.date]), ...reviews.map((r) => [`courses/${r.slug}/`, r.date])];
+  write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `  <url><loc>${SITE}${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
+  // share images for pages that no longer exist
+  for (const f of fs.readdirSync(path.join(DOCS, 'og'))) if (!OG_MADE.has(`og/${f}`)) fs.rmSync(path.join(DOCS, 'og', f));
   stampVersions();
   console.log(`\n  built ${posts.length} post(s), ${reviews.length} review(s), the indexes, the research, write and 404 pages, feed.xml and the homepage.`);
 }

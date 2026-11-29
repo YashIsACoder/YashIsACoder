@@ -5,9 +5,9 @@
 // it or scroll it to the middle of the screen: then the page dims around it
 // (theatre mode) and the arrows, or the arrow keys, move between the three.
 
-import { mountCycle } from './cycle.js?v=3367876e';
-import { mountBondLab } from './bondlab.js?v=3367876e';
-import { mountEcmLab } from './ecmlab.js?v=3367876e';
+import { mountCycle } from './cycle.js?v=180a9824';
+import { mountBondLab } from './bondlab.js?v=180a9824';
+import { mountEcmLab } from './ecmlab.js?v=180a9824';
 
 export function mountStage(root) {
   if (!root) return;
@@ -116,8 +116,16 @@ export function mountStage(root) {
   root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hovering = false; light(); } });
   new IntersectionObserver(([e]) => { centred = e.isIntersecting; light(); }, { rootMargin: '-42% 0px -42% 0px' }).observe(root);
 
+  // #stage-ecm and friends open that tab (the quick-jump search links here)
+  const fromHash = () => {
+    const m = location.hash.match(/^#stage-(\w+)$/);
+    if (m && order.includes(m[1])) { select(m[1]); requestAnimationFrame(() => root.scrollIntoView({ block: 'center' })); }
+  };
+  addEventListener('hashchange', fromHash);
+
   part(current);
   placeInk(tabs[0], true);
+  fromHash();
   document.fonts?.ready.then(() => placeInk(tabs.find((t) => t.getAttribute('aria-selected') === 'true'), true));
   addEventListener('resize', () => placeInk(tabs.find((t) => t.getAttribute('aria-selected') === 'true'), true));
 }

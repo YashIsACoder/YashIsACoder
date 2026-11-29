@@ -13,16 +13,16 @@
   unicode-range: U+0000-00FF, U+2000-206F; }
 
 @font-face { font-family: "Newsreader"; font-style: normal; font-display: swap; font-weight: 200 800;
-  src: url("../fonts/newsreader-latin-opsz-normal.woff2") format("woff2-variations");
+  src: url("../fonts/newsreader-latin-text-normal.woff2") format("woff2-variations");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Newsreader"; font-style: normal; font-display: swap; font-weight: 200 800;
-  src: url("../fonts/newsreader-latin-ext-opsz-normal.woff2") format("woff2-variations");
+  src: url("../fonts/newsreader-latin-ext-text-normal.woff2") format("woff2-variations");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Newsreader"; font-style: italic; font-display: swap; font-weight: 200 800;
-  src: url("../fonts/newsreader-latin-opsz-italic.woff2") format("woff2-variations");
+  src: url("../fonts/newsreader-latin-text-italic.woff2") format("woff2-variations");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Newsreader"; font-style: italic; font-display: swap; font-weight: 200 800;
-  src: url("../fonts/newsreader-latin-ext-opsz-italic.woff2") format("woff2-variations");
+  src: url("../fonts/newsreader-latin-ext-text-italic.woff2") format("woff2-variations");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 /* ---------- tokens ---------- */
@@ -105,6 +105,35 @@ html:not(.is-owner) [data-owner] { display: none !important; }
 .site-nav a { color: var(--ink); text-decoration: none; padding: 6px 0; border-bottom: 1.5px solid transparent; }
 .site-nav a:hover { color: var(--accent); }
 .site-nav a[aria-current="page"] { border-bottom-color: var(--ink); }
+.site-nav { align-items: center; }
+.site-search { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 5px 8px 5px 12px; border: 1px solid var(--line-2); border-radius: 999px; background: none; font: inherit; font-size: 15px; color: var(--ink-2); cursor: pointer; transition: border-color .15s ease, color .15s ease, transform .35s var(--spring); }
+.site-search:hover { border-color: var(--ink); color: var(--ink); transform: translateY(-1px); }
+.site-search svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.site-search kbd { padding: 1px 6px; border-radius: 6px; background: var(--mark); font: inherit; font-size: 12.5px; color: var(--ink-2); }
+
+/* quick jump (⌘K) */
+.cmdk { width: min(640px, calc(100vw - 32px)); max-height: min(560px, calc(100vh - 120px)); margin: 12vh auto auto; padding: 0; border: 0; border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 30px 80px -20px rgba(0, 0, 0, .45); overflow: hidden; }
+.cmdk::backdrop { background: color-mix(in srgb, var(--bg) 40%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.cmdk[open] { animation: cmdk-in .22s var(--out) both; }
+@keyframes cmdk-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }
+.cmdk__box { display: flex; flex-direction: column; max-height: inherit; }
+.cmdk__field { display: flex; align-items: center; gap: 12px; padding: 14px 16px 14px 20px; border-bottom: 1px solid var(--line); }
+.cmdk__field svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--ink-2); stroke-width: 2; stroke-linecap: round; }
+.cmdk__input { flex: 1; min-width: 0; padding: 6px 0; border: 0; background: none; font: inherit; font-size: 18px; color: var(--ink); outline: none; }
+.cmdk__input::placeholder { color: var(--ink-3); }
+.cmdk kbd { padding: 1px 6px; border-radius: 6px; background: var(--mark); font: inherit; font-size: 12.5px; color: var(--ink-2); }
+.cmdk__list { flex: 1; margin: 0; padding: 8px; overflow-y: auto; list-style: none; }
+.cmdk__list li[role="option"] { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 2px 12px; padding: 10px 12px; border-radius: 11px; cursor: pointer; }
+.cmdk__list li[aria-selected="true"] { background: var(--mark); }
+.cmdk__kind { grid-row: span 2; padding-top: 2px; font-size: 13px; color: var(--ink-3); }
+.cmdk__list li[aria-selected="true"] .cmdk__kind { color: var(--accent); }
+.cmdk__t { overflow: hidden; font-size: 16px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.cmdk__s { overflow: hidden; font-size: 14px; color: var(--ink-2); white-space: nowrap; text-overflow: ellipsis; }
+.cmdk mark { padding: 0; background: none; color: var(--accent); }
+.cmdk__none { padding: 22px 14px; font-size: 15px; color: var(--ink-2); }
+.cmdk__foot { display: flex; gap: 18px; margin: 0; padding: 10px 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
+.cmdk__foot kbd { margin-right: 3px; }
+tr:target td { background: var(--mark); }
 
 .site-foot { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 32px; margin-top: 128px; padding-top: 32px; padding-bottom: 48px; font-size: 16.5px; }
 .site-foot::before { content: ""; position: absolute; top: 0; left: var(--gutter); right: var(--gutter); border-top: 1px solid var(--line-2); }
@@ -671,6 +700,12 @@ body[data-kind="post"] .only-review, body[data-kind="review"] .only-post { displ
   body { font-size: 17px; }
   .site-head { padding-top: 20px; padding-bottom: 18px; }
   .site-nav { gap: 2px 13px; font-size: 15px; }
+  .site-search { padding: 5px 9px; }
+  .site-search span, .site-search kbd { display: none; }
+  .cmdk { margin-top: 8vh; }
+  .cmdk__list li[role="option"] { grid-template-columns: minmax(0, 1fr); }
+  .cmdk__kind { grid-row: auto; padding: 0; font-size: 12px; }
+  .cmdk__foot { display: none; }
   .theatre { margin-left: -12px; margin-right: -12px; padding: 18px 12px 22px; }
   .theatre.is-lit { transform: scale(1.02); }
   .stage__hint { display: none; }

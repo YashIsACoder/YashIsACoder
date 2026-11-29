@@ -49,3 +49,15 @@ export function toast(text) {
   clearTimeout(timer);
   timer = setTimeout(() => el.classList.remove('is-on'), 3200);
 }
+
+// Quick jump: ⌘K or Ctrl+K anywhere (except the editor, where ⌘K makes a
+// link), / when not typing, or the Search button in the header.
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+document.querySelectorAll('[data-cmdk] kbd').forEach((k) => { k.textContent = isMac ? '⌘K' : 'Ctrl K'; });
+const openJump = () => import('./palette.js?v=180a9824').then((m) => m.open());
+document.addEventListener('click', (e) => { if (e.target.closest('[data-cmdk]')) { e.preventDefault(); openJump(); } });
+document.addEventListener('keydown', (e) => {
+  const typing = e.target.closest?.('input, textarea, select, [contenteditable], .cm-editor');
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k' && !e.target.closest?.('.cm-editor')) { e.preventDefault(); openJump(); }
+  else if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); openJump(); }
+});

@@ -1,9 +1,9 @@
 // The homepage: the theatre at the top (stage.js), and the projects list with its
 // live labs (Payoff Lab, SolarRoute, the solver race), the solar panel
 // and QuantSprint.
-import { ROWS, PROJECTS } from './projects.js?v=3367876e';
-import { startMotion } from './motion.js?v=3367876e';
-import { mountStage } from './stage.js?v=3367876e';
+import { ROWS, PROJECTS } from './projects.js?v=180a9824';
+import { startMotion } from './motion.js?v=180a9824';
+import { mountStage } from './stage.js?v=180a9824';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
