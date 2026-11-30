@@ -24,7 +24,7 @@ function linksHTML(p) {
 function tapHTML(p) {
   const t = p.tap;
   if (!t) return `<div class="tap"><div class="tap__bar"><b>Run it yourself</b><span>${esc(p.lang)}</span></div><p class="tap__note">Clone it and build it with CMake; the README has the steps.</p><pre><span class="tok-f">git</span> clone ${esc((p.links[0] || {}).href || '')}</pre></div>`;
-  if (t.kind === 'iframe') return `<div class="tap"><div class="tap__bar"><b>Running live</b><a href="${esc(t.src)}" target="_blank" rel="noopener">Open full screen</a></div><iframe data-src="${esc(t.src)}" title="${esc(p.name)}, running live" loading="lazy"></iframe></div>`;
+  if (t.kind === 'iframe') return `<div class="tap${t.embedSrc ? ' tap--studio' : ''}">${t.embedSrc ? '' : `<div class="tap__bar"><b>Running live</b><a href="${esc(t.src)}" target="_blank" rel="noopener">Open full screen</a></div>`}<iframe data-src="${esc(t.embedSrc || t.src)}" title="${esc(p.name)}, interactive replay" loading="lazy"></iframe></div>`;
   if (t.kind === 'code') return `<div class="tap"><div class="tap__bar"><b>${esc(t.title.includes('/') ? t.title : t.title.charAt(0).toUpperCase() + t.title.slice(1))}</b><span>${esc(({ cpp: 'C++', py: 'Python', ts: 'TypeScript', js: 'JavaScript' })[t.lang] || t.lang)}</span></div><pre><code>${highlight(t.code)}</code></pre></div>`;
   if (t.kind === 'solar') return '<div class="tap"><div class="tap__bar"><b>How fast should a solar car drive?</b><span>Live</span></div><div class="lab" data-solar></div></div>';
   if (t.kind === 'sprint') return '<div class="tap"><div class="tap__bar"><b>QuantSprint, the short version</b><span data-best></span></div><div class="sprint" data-sprint></div></div>';
@@ -39,7 +39,7 @@ function projectHTML(p) {
       <span class="proj__lang">${esc(p.lang)}</span>
       ${CHEVRON}
     </button>
-    <div class="proj__panel" id="panel-${esc(p.id)}" hidden>
+    <div class="proj__panel${p.tap?.embedSrc ? ' proj__panel--wide' : ''}" id="panel-${esc(p.id)}" hidden>
       <div class="proj__about">
         ${p.about.map((t) => `<p>${esc(t)}</p>`).join('')}
         <h4>Highlights</h4>

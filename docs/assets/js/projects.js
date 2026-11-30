@@ -88,10 +88,10 @@ report(latency.p50(), latency.p99(), queue.max_depth(), drops);` }
   {
     id: 'solarroute', row: 'solar', col: 'browser',
     name: 'SolarRoute Studio', lang: 'ECM → JS', ontap: true,
-    one: 'Replay a solar car from Darwin to Adelaide through control stops, and inspect its energy budget leg by leg.',
+    one: 'Compare solar-car pace, battery use and control stops from Darwin to Adelaide.',
     about: [
-      'The browser front end for ECM’s route lab. It replays a Cruiser against recorded checkpoints from the 2025 race and lets you compare pacing policies under the same weather.',
-      'Everything you see is driven by the C++ model’s output, so the story on the map matches the numbers in the leg log.'
+      'I built SolarRoute Studio to make the C++ energy model easier to inspect: pick a car, follow it along the route, and see where the battery goes.',
+      'The fleet replay compares cars under one weather draw. A separate results view shows published checkpoints from the 2025 race.'
     ],
     highlights: [
       'Darwin to Adelaide with every control stop',
@@ -101,7 +101,7 @@ report(latency.p50(), latency.p99(), queue.max_depth(), drops);` }
     ],
     stack: ['JavaScript modules', 'ECM output', 'JSON replays'],
     links: [{ label: 'Open full screen', href: 'labs/ecm/index.html', primary: true }],
-    tap: { kind: 'iframe', src: 'labs/ecm/index.html', label: 'solarroute-studio · live' }
+    tap: { kind: 'iframe', src: 'labs/ecm/index.html', embedSrc: 'labs/ecm/index.html?embed=1', label: 'SolarRoute Studio' }
   },
   {
     id: 'ecm', row: 'solar', col: 'cpp',
