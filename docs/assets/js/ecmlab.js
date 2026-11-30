@@ -19,7 +19,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // 500 kg car + two 80 kg occupants, 55 MJ pack (nominal treated as usable).
 // https://github.com/YashIsACoder/ecm/blob/main/apps/route-lab/docs/sunswift-profiles.md
 // This stage starts at 95% to leave room for solar and downhill recovery.
-const CAR = { m: 660, cda: 0.095 * 1.4, crr: 0.005, eta: 0.91, regen: 0.60, regenW: 2500, aux: 150, area: 4.8, cell: 0.22, sys: 0.92, rho: 1.18, g: 9.80665, packWh: 55000 / 3.6, startSoc: 0.95 };
+const CAR = { m: 660, cda: 0.095 * 2.1, crr: 0.004, eta: 0.91, regen: 0.60, regenW: 2500, aux: 150, area: 4.8, cell: 0.22, sys: 0.92, rho: 1.18, g: 9.80665, packWh: 55000 / 3.6, startSoc: 0.95 };
 const ROUTE_KM = 240, START_H = 9, STEP_M = 500;
 
 // a fixed, smooth road: elevation in metres at distance x km
