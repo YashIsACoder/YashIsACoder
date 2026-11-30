@@ -67,7 +67,7 @@ In the first case we're explicitly constructing a `Student` object and subsequen
 
 We're just passing in the arguments that would be needed to construct one.
 
-How does the vector know what to do with these arguments? And more importantly, where exactly is Alice being constructed?
+How does the vector know what to do with these arguments? And more importantly, where exactly is Yash being constructed?
 
 ## Construction, destruction and all that fun stuff
 
@@ -106,7 +106,7 @@ std::vector<Student> students;
 students.reserve(2);
 
 std::cout << "push_back:\n";
-students.push_back(Student("The Other Candidate", 99));
+students.push_back(Student("Juno", 99));
 
 std::cout << "\nemplace_back:\n";
 students.emplace_back("Yash", 58);
@@ -124,7 +124,7 @@ emplace_back:
 Constructed
 ```
 
-"The Other Candidate" has seemingly gone through an entire life cycle before Yash has been constructed.
+Juno has seemingly gone through an entire life cycle before Yash has been constructed.
 
 What's happening here is actually quite simple.
 
@@ -206,10 +206,10 @@ Unfortunately, things aren't quite that simple.
 Consider the following:
 
 ```cpp
-Student bob("Bob", 99);
+Student Juno("Juno", 99);
 
-students.push_back(bob);
-students.emplace_back(bob);
+students.push_back(Juno);
+students.emplace_back(Juno);
 ```
 
 In both cases we're invoking the copy constructor.
@@ -217,8 +217,8 @@ In both cases we're invoking the copy constructor.
 Similarly,
 
 ```cpp
-students.push_back(std::move(bob));
-students.emplace_back(std::move(bob));
+students.push_back(std::move(Juno));
+students.emplace_back(std::move(Juno));
 ```
 
 In both cases we're invoking the move constructor (considering each line independently).
@@ -228,7 +228,7 @@ In both cases we're invoking the move constructor (considering each line indepen
 In fact, something like
 
 ```cpp
-students.emplace_back(Student("Bob", 99));
+students.emplace_back(Student("Juno", 99));
 ```
 
 rather defeats the purpose of using `emplace_back` to avoid a move, since we've gone ahead and constructed the temporary object ourselves anyway.
