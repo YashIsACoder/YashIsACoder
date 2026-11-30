@@ -89,6 +89,19 @@ const f = {
   draft: $('#w-draft')
 };
 
+// New drafts follow the local date until the author chooses a date.
+// Existing posts and imported Markdown keep their original date.
+let dateAutomatic = !EDIT;
+function syncDate() {
+  if (dateAutomatic || !f.date.value) f.date.value = today();
+}
+f.date.addEventListener('input', () => { dateAutomatic = !f.date.value; });
+function refreshDate() {
+  if (dateAutomatic && f.date.value !== today()) update();
+}
+window.addEventListener('focus', refreshDate);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshDate(); });
+
 // ------------------------------------------------------------ the editor
 const style = HighlightStyle.define([
   { tag: tags.heading1, class: 'cm-h1' }, { tag: tags.heading2, class: 'cm-h2' }, { tag: tags.heading3, class: 'cm-h3' },
@@ -304,11 +317,13 @@ function postSlug() {
   return (kind === 'review' ? slugify(`${f.course.value}-${f.title.value.replace(new RegExp('^' + f.course.value + '\\s*[·:-]?\\s*', 'i'), '')}`) : slugify(f.title.value)) || 'untitled';
 }
 function filePath() {
+  syncDate();
   if (EDIT) return EDIT;
   return `content/${f.kind() === 'review' ? 'courses' : 'blog'}/${f.date.value || today()}-${postSlug()}.md`;
 }
 const oneLine = (s) => String(s).replace(/\s+/g, ' ').trim();
 export function toMarkdown() {
+  syncDate();
   const kind = f.kind();
   const lines = ['---', `title: ${oneLine(f.title.value) || 'Untitled'}`, `date: ${f.date.value || today()}`];
   if (kind === 'review') { lines.push(`course: ${f.course.value}`); if (f.term.value.trim()) lines.push(`term: ${oneLine(f.term.value)}`); }
@@ -326,6 +341,7 @@ const pane = $('#w-scroll');
 const meter = (n) => { const v = +n; return `<span class="meter" role="img" aria-label="${v} out of 10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < v ? 'on' : ''}"></i>`).join('')}</span> <span class="muted">${v}/10</span>`; };
 let timer = 0;
 function update() {
+  syncDate();
   clearTimeout(timer);
   timer = setTimeout(() => {
     const kind = f.kind();
@@ -429,24 +445,26 @@ pane.addEventListener('click', (e) => {
 
 // ------------------------------------------------------------ drafts
 function saveDraft() {
-  const d = { kind: f.kind(), title: f.title.value, date: f.date.value, tags: f.tags.value, summary: f.summary.value, math: f.math.value, course: f.course.value, term: f.term.value, difficulty: f.difficulty.value, workload: f.workload.value, enjoyment: f.enjoyment.value, again: f.again.checked, draft: f.draft.checked, body: doc() };
+  const d = { kind: f.kind(), title: f.title.value, date: f.date.value, dateAutomatic, tags: f.tags.value, summary: f.summary.value, math: f.math.value, course: f.course.value, term: f.term.value, difficulty: f.difficulty.value, workload: f.workload.value, enjoyment: f.enjoyment.value, again: f.again.checked, draft: f.draft.checked, body: doc() };
   store.set(draftKey(), JSON.stringify(d));
   const t = new Date();
   $('#w-saved').textContent = `Saved in this browser at ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
 }
 function loadDraft(d) {
+  dateAutomatic = !EDIT && d.dateAutomatic !== false;
   document.querySelector(`input[name="kind"][value="${d.kind || 'post'}"]`).checked = true;
   for (const k of ['title', 'date', 'tags', 'summary', 'math', 'term', 'difficulty', 'workload', 'enjoyment']) if (d[k] !== undefined) f[k].value = d[k];
   if (d.course) f.course.value = d.course;
   f.again.checked = d.again !== false; f.draft.checked = !!d.draft;
   if (d.body !== undefined) setDoc(d.body);
+  syncDate();
 }
 function parseMd(text) {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
   const data = {};
   if (m) for (const line of m[1].split(/\r?\n/)) { const kv = line.match(/^([\w-]+):\s*(.*)$/); if (kv) data[kv[1]] = kv[2].trim(); }
   return {
-    kind: data.course ? 'review' : 'post', title: data.title || '', date: data.date || today(),
+    kind: data.course ? 'review' : 'post', title: data.title || '', date: data.date || today(), dateAutomatic: !data.date,
     tags: (data.tags || '').replace(/^\[|\]$/g, ''), summary: data.summary || '', math: data.card_math || '', course: data.course, term: data.term || '',
     difficulty: data.difficulty || 5, workload: data.workload || 5, enjoyment: data.enjoyment || 5, again: data.again !== 'false', draft: data.draft === 'true',
     body: (m ? text.slice(m[0].length) : text).replace(/^\n+/, '')
