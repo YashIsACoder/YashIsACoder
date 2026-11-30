@@ -1,6 +1,6 @@
 // ECM, driven. A solar car runs a 240 km stage through hills, starting at
-// 9 am. Power at the wheels and from the array use the same equations and
-// inputs as solar-ecm-cpp (drag, rolling resistance, drivetrain efficiency,
+// 9 am. Power at the wheels and from the array use the same
+// equations as solar-ecm-cpp (drag, rolling resistance, drivetrain efficiency,
 // capped regeneration, auxiliaries, array output), plus climbing. The sky,
 // the road, the battery and a ledger of where the energy went are drawn as
 // the car goes. Until someone takes over, it drives at a few speeds in turn
@@ -15,8 +15,11 @@ const el = (tag, attrs = {}, parent) => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// solar-ecm-cpp's synthetic car
-const CAR = { m: 200, cda: 0.14, crr: 0.005, eta: 0.9, regen: 0.55, regenW: 100, aux: 60, area: 4, cell: 0.2, sys: 0.9, rho: 1.2, g: 9.80665, packWh: 5000 };
+// Match ECM's SR7 2025 Cruiser preset (src/lab/scenario.cpp):
+// 500 kg car + two 80 kg occupants, 55 MJ pack (nominal treated as usable).
+// https://github.com/YashIsACoder/ecm/blob/main/apps/route-lab/docs/sunswift-profiles.md
+// This stage starts at 95% to leave room for solar and downhill recovery.
+const CAR = { m: 660, cda: 0.095 * 1.4, crr: 0.005, eta: 0.91, regen: 0.60, regenW: 2500, aux: 150, area: 4.8, cell: 0.22, sys: 0.92, rho: 1.18, g: 9.80665, packWh: 55000 / 3.6, startSoc: 0.95 };
 const ROUTE_KM = 240, START_H = 9, STEP_M = 500;
 
 // a fixed, smooth road: elevation in metres at distance x km
@@ -27,7 +30,7 @@ const sunAt = (hour) => 1000 * Math.pow(Math.max(0, Math.sin((Math.PI * (hour - 
 // drive the whole stage at one speed; returns per-step samples and totals (Wh)
 export function drive(kmh, sky) {
   const v = kmh / 3.6, dt = STEP_M / v;
-  let soc = CAR.packWh, hour = START_H;
+  let soc = CAR.packWh * CAR.startSoc, hour = START_H;
   const tot = { drag: 0, roll: 0, climb: 0, hills: 0, losses: 0, aux: 0, solar: 0 };
   const steps = [{ x: 0, soc, hour, sun: sunAt(hour) * sky }];
   for (let s = 0; s < (ROUTE_KM * 1000) / STEP_M; s++) {
@@ -142,7 +145,7 @@ export function mountEcmLab(root, { onPlay } = {}) {
 
   function writeLedger(t, s) {
     // battery change = sunlight + hills given back − everything spent, exactly
-    const out = [['Air drag', t.drag], ['Rolling', t.roll], ['Climbing', t.climb], ['Motor and braking losses', t.losses], ['Electronics, 60 W', t.aux]];
+    const out = [['Air drag', t.drag], ['Rolling', t.roll], ['Climbing', t.climb], ['Motor and braking losses', t.losses], [`Electronics, ${CAR.aux} W`, t.aux]];
     const mx = Math.max(...out.map(([, v]) => v), t.solar, t.hills, 1);
     const row = (label, v, cls) => `<div class="eled__row ${cls || ''}"><span>${label}</span><span class="eled__bar"><i style="width:${((Math.max(0, Math.abs(v)) / mx) * 100).toFixed(1)}%"></i></span><b>${kwh(v)}</b></div>`;
     ledger.innerHTML = '<p class="eled__h">Spent</p>' + out.map(([l, v]) => row(l, v)).join('') + '<p class="eled__h">Gained</p>' + row('Sunlight', t.solar, 'is-in') + row('Downhills', t.hills, 'is-in') +
@@ -217,7 +220,7 @@ export function mountEcmLab(root, { onPlay } = {}) {
   build();
   cur = drive(Number(speedIn.value), sky());
   frame(cur, 0);
-  read.innerHTML = 'A solar car, a 240 km stage and a 5 kWh battery. Pick a speed.';
+  read.innerHTML = `SR7 race preset, a ${ROUTE_KM} km stage and a ${(CAR.packWh / 1000).toFixed(2)} kWh battery starting at ${Math.round(CAR.startSoc * 100)}%. Pick a speed.`;
   let rz = 0;
   new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { if (Math.abs(box.clientWidth - (L?.w || 0)) > 2 || Math.abs(box.clientHeight - (L?.h || 0)) > 2) { build(); frame(cur, cur.steps.length - 1); } }); }).observe(box);
 
