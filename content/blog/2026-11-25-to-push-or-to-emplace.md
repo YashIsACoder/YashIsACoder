@@ -3,7 +3,6 @@ title: To Push or to Emplace
 date: 2026-11-25
 tags: [c++]
 summary: Two seemingly identical methods but serve different purposes
-draft: true
 ---
 
 ## Motivation
