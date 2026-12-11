@@ -87,10 +87,10 @@ report(latency.p50(), latency.p99(), queue.max_depth(), drops);` }
   },
   {
     id: 'solarroute', row: 'solar', col: 'browser',
-    name: 'SolarRoute Studio', lang: 'ECM → JS', ontap: true,
+    name: 'Solar race simulator', lang: 'ECM → JS', ontap: true,
     one: 'Compare solar-car pace, battery use and control stops from Darwin to Adelaide.',
     about: [
-      'I built SolarRoute Studio to make the C++ energy model easier to inspect: pick a car, follow it along the route, and see where the battery goes.',
+      'I built this to make the C++ energy model easier to inspect: pick a car, follow it along the route, and see where the battery goes.',
       'The fleet replay compares cars under one weather draw. A separate results view shows published checkpoints from the 2025 race.'
     ],
     highlights: [
@@ -101,7 +101,7 @@ report(latency.p50(), latency.p99(), queue.max_depth(), drops);` }
     ],
     stack: ['JavaScript modules', 'ECM output', 'JSON replays'],
     links: [{ label: 'Open full screen', href: 'labs/ecm/index.html', primary: true }],
-    tap: { kind: 'iframe', src: 'labs/ecm/index.html', embedSrc: 'labs/ecm/index.html?embed=1', label: 'SolarRoute Studio' }
+    tap: { kind: 'iframe', src: 'labs/ecm/index.html', embedSrc: 'labs/ecm/index.html?embed=1', label: 'Solar race simulator' }
   },
   {
     id: 'ecm', row: 'solar', col: 'cpp',

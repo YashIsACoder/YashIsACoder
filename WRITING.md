@@ -69,7 +69,7 @@ scripts/make_cv.py     regenerates docs/cv.pdf (python3 scripts/make_cv.py docs/
 docs/                  the site GitHub Pages serves
   assets/js/projects.js   ← edit to change the projects matrix
   write/                  the in-browser editor
-  labs/                   Payoff Lab and SolarRoute Studio builds
+  labs/                   Payoff Lab and Solar race simulator builds
 ```
 
 Palette: [Catppuccin](https://catppuccin.com) (MIT).

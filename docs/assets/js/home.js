@@ -1,5 +1,5 @@
 // The homepage: the theatre at the top (stage.js), and the projects list with its
-// live labs (Payoff Lab, SolarRoute, the solver race), the solar panel
+// live labs (Payoff Lab, the solar race simulator, the solver race), the solar panel
 // and QuantSprint.
 import { ROWS, PROJECTS } from './projects.js?v=180a9824';
 import { startMotion } from './motion.js?v=180a9824';
