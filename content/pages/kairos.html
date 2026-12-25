@@ -1,0 +1,69 @@
+<!-- {"title": "Growing a hash map without the pause: Yashwanth Madan", "description": "KAIROS is a C++20 hash map that spreads each resize over later inserts. What that buys, what it costs, and why three steps per key are enough.", "base": "../../", "url": "https://yashisacoder.github.io/YashIsACoder/research/kairos/", "active": "research", "ogKicker": "Research, C++20", "scripts": ["demos.js"]} -->
+    <article class="page">
+      <span class="crumbs"><a href="../">Research</a>, C++20 library and study, 2026</span>
+      <h1 class="page__h">Growing a hash map without the pause</h1>
+      <p class="page__lede">How much of a resize can be spread over the inserts that follow, and what does that cost? KAIROS is the map I built to find out.</p>
+
+      <div class="project__try rtry"><div class="demo demo--grow" data-demo="grow"><noscript><p class="demo__note">This figure needs JavaScript.</p></noscript></div></div>
+
+      <div class="rgrid">
+        <section>
+          <h2>The question</h2>
+          <p>A table can take a million keys quickly and still leave one caller waiting. When it fills up, it rebuilds itself, and whoever made that insert pays for all of it. If you are cancelling an order, that is a bad moment to wait.</p>
+        </section>
+        <section>
+          <h2>The idea</h2>
+          <p>Keep both tables for a while. Every new key goes into the bigger one and pays for three small steps through the old one. Entries never move in memory, so a pointer to one stays good while the table grows.</p>
+        </section>
+        <section>
+          <h2>What I found</h2>
+          <p>KAIROS had the shortest worst pause in all 16 matched rounds against libc++, Abseil and Boost. It also had the slowest 99.9th percentile of the four, because many inserts now do a little extra work.</p>
+        </section>
+      </div>
+
+      <ul class="facts">
+        <li><b>215 µs</b>slowest insert, against 742 µs for the next best</li>
+        <li><b>16 of 16</b>rounds with the shortest worst pause</li>
+        <li><b>3</b>steps at most for each new key</li>
+      </ul>
+
+      <section class="rblock" aria-labelledby="tail-h">
+        <h2 class="rblock__h" id="tail-h">Where the slow inserts are</h2>
+        <p class="rblock__sub">How many of 1.6 million string inserts took at least a given time, on an Apple M1 Pro. Both axes are logarithmic. Move along the chart to compare the four maps at any point.</p>
+        <div class="project__try rtry"><div class="demo demo--tail" data-demo="tail"><noscript><p class="demo__note">This figure needs JavaScript.</p></noscript></div></div>
+      </section>
+
+      <section class="rblock" aria-labelledby="steps-h">
+        <h2 class="rblock__h" id="steps-h">Each fix showed the next pause</h2>
+        <p class="rblock__sub">Slowest of 100,000 inserts, median of 12 runs for the first three versions.</p>
+        <ol class="rbars">
+          <li style="--w:100%"><span>Rebuild everything at once</span><b>18.3 ms</b></li>
+          <li style="--w:11.2%"><span>Keep entries in one array and relink them by index</span><b>2.05 ms</b></li>
+          <li style="--w:2.5%"><span>Spread the relinking over later inserts</span><b>0.46 ms</b></li>
+          <li class="is-us" style="--w:1.3%"><span>Store entries in blocks of 256, so the array never has to be copied</span><b>0.24 ms</b></li>
+        </ol>
+        <p class="rmine">The last row comes from a later test of 20 runs, where the version before it measured 0.59 ms. By then the longest pause was no longer moving entries. It was copying the array they lived in.</p>
+      </section>
+
+      <section class="rblock" aria-labelledby="proof-h">
+        <h2 class="rblock__h" id="proof-h">Why three steps are enough</h2>
+        <p class="rblock__sub">The old table has to be empty before the new one fills up.</p>
+        <dl class="thm">
+          <div class="thm__row">
+            <dt>The work</dt>
+            <dd><p>A table of <span class="tex" data-tex="m"><!--tex-->m<!--/tex--></span> buckets grows when it is three quarters full. That leaves every bucket to pass and every entry to move.</p><span class="tex tex--display" data-tex="m + \tfrac{3}{4}m = \tfrac{7}{4}m \text{ steps}"><!--tex-->m + \tfrac{3}{4}m = \tfrac{7}{4}m \text{ steps}<!--/tex--></span></dd>
+          </div>
+          <div class="thm__row">
+            <dt>The time</dt>
+            <dd><p>The new table is twice the size, so at least <span class="tex" data-tex="\tfrac{3}{4}m"><!--tex-->\tfrac{3}{4}m<!--/tex--></span> new keys arrive before it reaches three quarters full. Each pays for three steps.</p><span class="tex tex--display" data-tex="3 \cdot \tfrac{3}{4}m = \tfrac{9}{4}m \;\ge\; \tfrac{7}{4}m"><!--tex-->3 \cdot \tfrac{3}{4}m = \tfrac{9}{4}m \;\ge\; \tfrac{7}{4}m<!--/tex--></span></dd>
+          </div>
+        </dl>
+        <p class="rkey">This holds even if every key lands in one bucket, because passing an empty bucket counts as a step too. It bounds the moving, not the clock: the new table’s bucket array is still allocated and cleared in one go.</p>
+      </section>
+
+      <section class="rblock" aria-labelledby="where-h">
+        <h2 class="rblock__h" id="where-h">When not to use it</h2>
+        <p class="rmine">If you know how many keys are coming, reserve the space. With room reserved, the worst pauses of all four maps were within 9 µs of each other. If total speed matters more than the worst case, use a flat map: Abseil built the whole table at 14.6 million keys a second and KAIROS at 6.5 million.</p>
+      </section>
+      <p class="rkey rkey--end">The code isn’t public yet. Release coming soon.</p>
+    </article>

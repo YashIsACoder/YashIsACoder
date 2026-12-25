@@ -38,7 +38,7 @@ export function mountHero(box) {
   const canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const seeds = Array.from({ length: CURVES }, () => ({ a: xs.map(normal), b: xs.map(normal), speed: 0.16 + Math.random() * 0.2, phase: Math.random() * 6.28 }));
-  let pts = START.map((p) => [...p]), W = 0, H = 0, from = null, to = null, since = 0, raf = 0, seen = true, hover = null;
+  let pts = START.map((p) => [...p]), W = 0, H = 0, from = null, to = null, since = 0, raf = 0, seen = true, hover = null, born = null;
 
   const shape = () => {
     const { mean, root } = posterior(pts);
@@ -64,8 +64,11 @@ export function mountHero(box) {
     ctx.lineJoin = 'round';
     ctx.strokeStyle = line;
     const t = still.matches ? 0 : now / 1000;
+    // on arrival the curves open out from their average
+    born ??= now;
+    const open = still.matches ? 1 : 1 - (1 - Math.min(1, (now - born) / 1900)) ** 4;
     seeds.forEach((s, c) => {
-      const p = s.phase + t * s.speed, u = Math.cos(p), v = Math.sin(p);
+      const p = s.phase + t * s.speed, u = open * Math.cos(p), v = open * Math.sin(p);
       ctx.globalAlpha = c % 4 ? 0.3 : 0.62; ctx.lineWidth = c % 4 ? 1 : 1.35;
       path((i) => at('mean', null, i) + u * at('a', c, i) + v * at('b', c, i));
     });

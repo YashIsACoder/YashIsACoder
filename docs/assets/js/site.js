@@ -21,7 +21,7 @@ document.addEventListener('click', (e) => {
 systemDark.addEventListener('change', () => { if (stored() === 'auto') apply('auto'); });
 apply(stored());
 
-// The owner's own devices: set by opening /write/ once.
+// The owner's own devices: set by /write/ once a token there can push.
 try { if (localStorage.getItem('yash-owner') === '1') root.classList.add('is-owner'); } catch { /* private mode */ }
 
 // Posts the owner deleted in the last 20 minutes: hidden on this device
@@ -30,6 +30,17 @@ try {
   const gone = JSON.parse(localStorage.getItem('yash-gone') || '[]').filter((g) => Date.now() - g.at < 20 * 60e3);
   for (const g of gone) document.querySelectorAll(`[data-post="${CSS.escape(g.source)}"]`).forEach((el) => { el.hidden = true; el.style.display = 'none'; });
 } catch { /* private mode */ }
+
+// Following a link from a picture: only that picture gets a name, so it glides
+// to its place on the next page and nothing else tries to.
+const name = (el) => { if (el) el.style.viewTransitionName = 'picture'; };
+const wanted = 'yash-morph';
+document.addEventListener('click', (e) => {
+  const pic = e.target.closest('a')?.querySelector('[data-morph]');
+  document.querySelectorAll('[data-morph]').forEach((el) => { el.style.viewTransitionName = ''; });
+  try { sessionStorage.removeItem(wanted); if (pic) sessionStorage.setItem(wanted, pic.dataset.morph); } catch { return; }
+  name(pic);
+});
 
 // Email: assembled here so the address never sits in the page source.
 const MAIL = ['yashwanth.madan7070', 'gmail.com'];
@@ -54,7 +65,7 @@ export function toast(text) {
 // link), / when not typing, or the Search button in the header.
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 document.querySelectorAll('[data-cmdk] kbd').forEach((k) => { k.textContent = isMac ? '⌘K' : 'Ctrl K'; });
-const openJump = () => import('./palette.js?v=a7916959').then((m) => m.open());
+const openJump = () => import('./palette.js?v=3ee7b1c9').then((m) => m.open());
 document.addEventListener('click', (e) => { if (e.target.closest('[data-cmdk]')) { e.preventDefault(); openJump(); } });
 document.addEventListener('keydown', (e) => {
   const typing = e.target.closest?.('input, textarea, select, [contenteditable], .cm-editor');

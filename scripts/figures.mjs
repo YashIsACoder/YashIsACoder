@@ -108,6 +108,18 @@ function loop() {
     + P.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${L.includes(i) ? 25 : 15}" fill="${L.includes(i) ? C.white : '#5478E2'}"/>`).join(''), 'art', '', 'loop');
 }
 
+// a few entries crossing from a full table to one twice its size
+function growth() {
+  const cells = (n, y, fill) => Array.from({ length: n }, (_, i) => `<rect x="${f(40 + (i * 560) / n + 3)}" y="${y}" width="${f(560 / n - 6)}" height="9" rx="2" fill="${fill}"/>`).join('');
+  const X = (i, n) => f(40 + ((i + 0.5) * 560) / n), dot = (x, y, fill) => `<circle cx="${x}" cy="${y}" r="13" fill="${fill}"/>`;
+  const old = [2, 0, 1, 3, 1, 0, 2, 1], fresh = [1, 0, 1, 1, 0, 2, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1];
+  const go = [[0, 1, 1], [0, 0, 9], [2, 0, 11]];
+  const moves = go.map(([i, k], j) => { const [, , to] = go[j]; return `<circle class="hop" style="--i:${j};--x:${f(X(to, 16) - X(i, 8))}px;--y:200px" cx="${X(i, 8)}" cy="${152 - k * 30}" r="13" fill="${C.coral}"/>`; }).join('');
+  return svg(640, 420, '', cells(8, 172, '#5478E2') + cells(16, 372, C.white)
+    + old.map((n, i) => Array.from({ length: n }, (_, k) => (go.some((g) => g[0] === i && g[1] === k) ? '' : dot(X(i, 8), 152 - k * 30, C.mid))).join('')).join('')
+    + fresh.map((n, i) => Array.from({ length: n }, (_, k) => (go.some((g) => g[2] === i) ? '' : dot(X(i, 16), 352 - k * 30, C.white))).join('')).join('') + moves, 'art art--low', '', 'growth');
+}
+
 // the car going south, early
 function road() {
   const hill = (y, h, fill, cls) => {
@@ -149,6 +161,7 @@ const COVERS = {
   'to-push-or-to-emplace': [pale, blocks],
   'dilworths-theorem': [blue, runs],
   'hash-map': [pale, pauses],
+  kairos: [night, growth],
   'order-book': [night, depth],
   karp: [blue, loop],
   solar: [night, road]

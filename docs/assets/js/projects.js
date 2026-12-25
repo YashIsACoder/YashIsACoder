@@ -22,7 +22,7 @@ export const PROJECTS = [
       'Header-only, with no dependencies beyond the standard library'
     ],
     demo: 'tail',
-    links: [], note: 'The code isn’t public yet. Release coming soon.'
+    links: [{ label: 'Read the research', href: 'research/kairos/' }], note: 'The code isn’t public yet. Release coming soon.'
   },
   {
     id: 'order-book', was: ['event-replay'], home: true,
@@ -54,7 +54,7 @@ export const PROJECTS = [
       'Exact fractions throughout, so solvers are compared for equality and not within a tolerance'
     ],
     demo: 'cycle',
-    links: [{ label: 'Read the research', href: 'research/' }, { label: 'Watch the solvers race', href: 'https://yashisacoder.github.io/3821-viz/compare.html' }]
+    links: [{ label: 'Read the research', href: 'research/karp/' }, { label: 'Watch the solvers race', href: 'https://yashisacoder.github.io/3821-viz/compare.html' }]
   },
   {
     id: 'solar', was: ['ecm', 'solarroute', 'solar-ecm-cpp'], home: true,

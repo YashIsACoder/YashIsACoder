@@ -80,7 +80,13 @@ function load(dir, kind) {
 }
 
 // ------------------------------------------------------------ page shell
+// on arrival, name the matching picture before the first paint (site.js names it on the way out)
+const REVEAL = `<script>addEventListener('pagereveal',function(e){if(!e.viewTransition)return;try{var k=sessionStorage.getItem('yash-morph'),p=k&&document.querySelector('[data-morph="'+k+'"]');if(p){p.style.viewTransitionName='picture';e.viewTransition.finished.then(function(){p.style.viewTransitionName=''})}}catch(x){}})</script>`;
 const themeScript = `<script>(function(){var t=null;try{t=localStorage.getItem('yash-theme')}catch(e){}var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';try{if(localStorage.getItem('yash-owner')==='1')document.documentElement.classList.add('is-owner')}catch(e){}})()</script>`;
+
+// Browsers that support it load a page when the pointer rests on its link, so
+// it's there when you click. The editor and files are left alone.
+const SPECULATE = `<script type="speculationrules">${JSON.stringify({ prefetch: [{ source: 'document', where: { and: [{ href_matches: '/YashIsACoder/*' }, { not: { href_matches: ['/YashIsACoder/write/*', '/*.pdf', '/*.xml'] } }] }, eagerness: 'moderate' }] })}</script>`;
 
 export function shell({ title, description, base, url, active, body, scripts = ['posts.js', 'tables.js', 'covers.js'], noindex = false, bodyAttrs = '', mainClass = '', image = '', type = 'website', jsonld = null, serif = false }) {
   const nav = [['blog', 'Writing', `${base}blog/`], ['projects', 'Projects', `${base}projects/`], ['research', 'Research', `${base}research/`], ['work', 'Work', `${base}#work`], ['courses', 'Courses', `${base}courses/`], ['cv', 'CV', `${base}cv.pdf`]];
@@ -99,6 +105,8 @@ export function shell({ title, description, base, url, active, body, scripts = [
   <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/rss+xml" title="Yashwanth Madan: writing" href="${base}feed.xml">
   ${themeScript}
+  ${REVEAL}
+  ${SPECULATE}
   <link rel="preload" href="${base}assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
   ${serif ? `<link rel="preload" href="${base}assets/fonts/newsreader-latin-text-normal.woff2" as="font" type="font/woff2" crossorigin>` : ''}
   <link rel="stylesheet" href="${base}assets/katex/katex.min.css">
@@ -145,15 +153,19 @@ function meter(n) {
   return `<span class="meter" role="img" aria-label="${v} out of 10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < v ? 'on' : ''}"></i>`).join('')}</span> <span class="muted">${v}/10</span>`;
 }
 
+// gives a picture the same name on two pages, so the browser glides it from
+// one to the other when you follow the link
+const morph = (name) => ` data-morph="${name}"`;
+
 // a post's cover: its colour, its drawing if it has one, and its title
 function card(p, base, lead) {
   const c = coverFor(p.slug);
-  return `<a class="cover${lead ? ' cover--lead' : ''}${c.art ? '' : ' cover--plain'}" style="${c.style}" data-post="${esc(p.source)}" href="${base}blog/${p.slug}/"><span class="cover__text"><span class="cover__title">${esc(p.title)}</span>${p.summary ? `<span class="cover__dek">${esc(p.summary)}</span>` : ''}${!c.art && p.card_math ? `<span class="cover__math">${inlineTex(p.card_math)}</span>` : ''}<span class="cover__meta">${nice(p.date)}, ${readTime(p.words)}</span></span>${c.art ? `<span class="cover__art">${c.art}</span>` : ''}</a>`;
+  return `<a class="cover${lead ? ' cover--lead' : ''}${c.art ? '' : ' cover--plain'}" style="${c.style}" data-post="${esc(p.source)}" href="${base}blog/${p.slug}/"><span class="cover__text"><span class="cover__title">${esc(p.title)}</span>${p.summary ? `<span class="cover__dek">${esc(p.summary)}</span>` : ''}${!c.art && p.card_math ? `<span class="cover__math">${inlineTex(p.card_math)}</span>` : ''}<span class="cover__meta">${nice(p.date)}, ${readTime(p.words)}</span></span>${c.art ? `<span class="cover__art"${morph(`post-${p.slug}`)}>${c.art}</span>` : ''}</a>`;
 }
 // a project on the homepage: a drawing, its name and one sentence
 function tile(p, base) {
   const c = coverFor(p.id);
-  return `<a class="tile" href="${base}projects/#${p.id}"><span class="tile__art" style="${c.style}">${c.art}</span><span class="tile__name">${esc(p.name)}</span><span class="tile__one">${esc(p.one)}</span><span class="tile__lang">${esc(p.lang)}</span></a>`;
+  return `<a class="tile" href="${base}projects/#${p.id}"><span class="tile__art" style="${c.style}"${morph(`project-${p.id}`)}>${c.art}</span><span class="tile__name">${esc(p.name)}</span><span class="tile__one">${esc(p.one)}</span><span class="tile__lang">${esc(p.lang)}</span></a>`;
 }
 
 const link = (l, base) => `<a href="${/^https?:/.test(l.href) ? esc(l.href) : base + esc(l.href)}"${/^https?:/.test(l.href) ? ' rel="noopener"' : ''}>${esc(l.label)}</a>`;
@@ -171,7 +183,7 @@ function project(p, base) {
     <p class="project__one">${esc(p.one)}</p>
     <p class="project__meta"><span>${esc(p.lang)}${p.repo ? `, <span class="mono">${esc(p.repo)}</span>` : ''}</span>${links}${p.note ? `<span>${esc(p.note)}</span>` : ''}</p>
   </header>
-  ${show && `<div class="project__try">${show}</div>`}
+  ${show && `<div class="project__try"${morph(`project-${p.id}`)}>${show}</div>`}
   <div class="project__text">
     <div>${p.about.map((t) => `<p>${esc(t)}</p>`).join('\n    ')}</div>
     ${p.points.length ? `<ul>${p.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
@@ -240,7 +252,7 @@ function postPage(p, older, newer, section) {
       ${toc}
       <div class="readbar" aria-hidden="true"><span></span></div>
       <article class="post">
-        ${isReview || !coverFor(p.slug).art ? '' : `<div class="post__cover" style="${coverFor(p.slug).style}">${coverFor(p.slug).art}</div>`}
+        ${isReview || !coverFor(p.slug).art ? '' : `<div class="post__cover" style="${coverFor(p.slug).style}"${morph(`post-${p.slug}`)}>${coverFor(p.slug).art}</div>`}
         <header class="post__head">
           <p class="post__kicker"><a href="${base}${section}/">${sectionName}</a>${isReview ? `<span>${esc(p.course)}</span>` : ''}<time datetime="${p.date}">${nice(p.date)}</time><span>${readTime(p.words)}</span></p>
           <h1>${esc(p.title)}</h1>
@@ -308,8 +320,24 @@ function handPage(name) {
   if (!m) throw new Error(`content/pages/${name}.html: first line must be a JSON comment`);
   const meta = JSON.parse(m[1]);
   // a share image for public pages; "ogTitle"/"ogKicker" in the JSON header override the defaults
-  const image = meta.noindex ? '' : og(name, { kicker: meta.ogKicker || '', title: meta.ogTitle || meta.title.replace(/: Yashwanth Madan$/, ''), sub: meta.description });
-  return shell({ ...meta, image, body: typeset(src.slice(m[0].length)) });
+  const image = meta.noindex ? '' : og(meta.active === 'research' ? `research-${name}` : name, { kicker: meta.ogKicker || '', title: meta.ogTitle || meta.title.replace(/: Yashwanth Madan$/, ''), sub: meta.description });
+  return shell({ ...meta, image, body: typeset(src.slice(m[0].length)).replace(/<div class="post__cover" data-cover="([\w-]+)"><\/div>/, (_, id) => { const c = coverFor(id); return `<div class="post__cover" style="${c.style}"${morph(`research-${id}`)}>${c.art}</div>`; }) });
+}
+
+// the pieces of research, newest first; each has a page in content/pages
+const RESEARCH = [
+  { id: 'kairos', title: 'Growing a hash map without the pause', dek: 'Spreading a resize over the inserts that follow it, and what that costs', meta: 'C++20 library and study' },
+  { id: 'karp', title: 'Pruning Karp’s algorithm', dek: 'When can it stop early, and still be exactly right?', meta: 'With Khoi Nguyen Nguyen, Trung Hieu Nguyen and Ting Bai' }
+];
+function researchPage() {
+  const body = `    <section class="page">
+      <h1 class="page__h">Research</h1>
+      <p class="page__lede">Two questions I’ve spent real time on. Each page has the idea, the proof, the measurements and where it doesn’t help.</p>
+      <div class="covers">${RESEARCH.map((r) => { const c = coverFor(r.id); return `<a class="cover" style="${c.style}" href="${r.id}/"><span class="cover__text"><span class="cover__title">${esc(r.title)}</span><span class="cover__dek">${esc(r.dek)}</span><span class="cover__meta">${esc(r.meta)}</span></span><span class="cover__art"${morph(`research-${r.id}`)}>${c.art}</span></a>`; }).join('')}</div>
+    </section>`;
+  const description = 'A hash map that spreads out its resizes, and a test that lets Karp’s algorithm skip work and stay exact.';
+  const image = og('research', { kicker: 'Research', title: 'Hash maps that don’t pause, and exact algorithms that skip work', sub: '' });
+  return shell({ title: 'Research: Yashwanth Madan', description, base: '../', url: `${SITE}research/`, active: 'research', body, image, scripts: ['covers.js'] });
 }
 
 function feed(items) {
@@ -398,7 +426,8 @@ function main() {
   write('feed.xml', feed([...posts.map((p) => ({ ...p, section: 'blog' })), ...reviews.map((r) => ({ ...r, section: 'courses' }))].sort((a, b) => b.date.localeCompare(a.date))));
 
   write('projects/index.html', projectsPage());
-  write('research/index.html', handPage('research'));
+  write('research/index.html', researchPage());
+  for (const r of RESEARCH) write(`research/${r.id}/index.html`, handPage(r.id));
   write('write/index.html', handPage('write'));
   write('404.html', handPage('404'));
 
@@ -416,17 +445,20 @@ function main() {
   const moved = Object.fromEntries(PROJECTS.flatMap((p) => [p.id, ...(p.was || [])].map((k) => [k, p.id])));
   Object.assign(moved, { 'stage-cycle': 'karp', 'stage-ecm': 'solar' });
   home = home.replace(/<body[^>]*>/, `<body data-old="${esc(JSON.stringify(moved))}">`);
+  home = home.replace(/<script type="speculationrules">.*?<\/script>/, () => SPECULATE);
+  if (!home.includes('pagereveal')) home = home.replace(SPECULATE, () => `${REVEAL}\n  ${SPECULATE}`);
   fs.writeFileSync(homePath, typeset(home));
 
   // what the quick-jump search (⌘K) looks through: urls are relative to the site root
   const byCode = new Map(reviews.map((r) => [String(r.course).toUpperCase(), r]));
   const search = [
     ...[['Work', '#work', 'Commonwealth Bank, Sunswift Racing, Sydney Swans, UNSW', 'cba data science intern gaussian process bond auctions time series sunswift solar car race strategy swans aws data engineering tutor comp3110 experience jobs'],
-      ['Research', 'research/', 'Pruning Karp’s algorithm', 'karp minimum mean cycle deterministic mdp markov decision process algorithms proofs comp3821 howard'],
+      ['Research', 'research/', 'KAIROS and Karp’s algorithm', 'kairos hash map karp minimum mean cycle deterministic mdp markov decision process algorithms proofs comp3821 howard'],
       ['Projects', 'projects/', 'Things I have built', 'c++ python code github'],
       ['Writing', 'blog/', 'Every post', 'blog posts articles'],
       ['Courses', 'courses/', 'Every UNSW course, with reviews', 'unsw subjects reviews wam']]
       .map(([t, u, s, tags]) => ({ k: 'Section', t, u, s, tags })),
+    ...RESEARCH.map((r) => ({ k: 'Research', t: r.title, u: `research/${r.id}/`, s: r.dek, tags: r.id === 'kairos' ? 'kairos hash map incremental rehashing tail latency c++' : 'karp minimum mean cycle mdp howard proofs comp3821' })),
     ...posts.map((p) => ({ k: 'Post', t: p.title, u: `blog/${p.slug}/`, s: p.summary || '', d: p.date, tags: p.tags.join(' ') })),
     ...reviews.map((r) => ({ k: 'Course review', t: r.title, u: `courses/${r.slug}/`, s: `${r.course}${r.summary ? `: ${r.summary}` : ''}`, d: r.date, tags: r.course })),
     ...courses.filter((c) => !byCode.has(c.code.toUpperCase())).map((c) => ({ k: 'Course', t: `${c.code} ${c.name}`, u: `courses/#${c.code}`, s: c.term || '' })),
@@ -435,7 +467,7 @@ function main() {
   write('assets/data/search.json', JSON.stringify(search));
 
   // a sitemap of every public page (robots.txt only counts at the domain root, which this repo doesn't own)
-  const urls = [['', null], ['projects/', null], ['research/', null], ['blog/', posts[0]?.date], ['courses/', reviews[0]?.date],
+  const urls = [['', null], ['projects/', null], ['research/', null], ...RESEARCH.map((r) => [`research/${r.id}/`, null]), ['blog/', posts[0]?.date], ['courses/', reviews[0]?.date],
     ...posts.map((p) => [`blog/${p.slug}/`, p.date]), ...reviews.map((r) => [`courses/${r.slug}/`, r.date])];
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `  <url><loc>${SITE}${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
   // share images for pages that no longer exist

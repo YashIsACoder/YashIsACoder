@@ -20,19 +20,28 @@ import {
 } from '../vendor/codemirror.js';
 import { marked } from '../vendor/marked.esm.js';
 import katex from '../vendor/katex.mjs';
-import { createRenderer, esc, slugify, readTime } from './md.js?v=a7916959';
-import { mountWidgets } from './posts.js?v=a7916959';
-import { renderDiagrams } from './diagrams.js?v=a7916959';
-import { toast } from './site.js?v=a7916959';
-import { REPO, BRANCH, TOKEN_KEY, store, ghHeaders, contentsUrl, sitePath, githubDeleteUrl, deleteFile, followBuild, refreshPages, markGone, unmarkGone } from './github.js?v=a7916959';
+import { createRenderer, esc, slugify, readTime } from './md.js?v=3ee7b1c9';
+import { mountWidgets } from './posts.js?v=3ee7b1c9';
+import { renderDiagrams } from './diagrams.js?v=3ee7b1c9';
+import { toast } from './site.js?v=3ee7b1c9';
+import { REPO, BRANCH, TOKEN_KEY, store, ghHeaders, contentsUrl, sitePath, githubDeleteUrl, deleteFile, followBuild, refreshPages, markGone, unmarkGone } from './github.js?v=3ee7b1c9';
 
 const DRAFT_KEY = 'yash-write-draft';
 const VIEW_KEY = 'yash-write-view';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const niceDate = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); return m ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}` : d; };
 const $ = (s) => document.querySelector(s);
-store.set('yash-owner', '1');
-document.documentElement.classList.add('is-owner');
+// The Write, Edit and Delete links only show on a device whose saved token can
+// push to the repository. Opening this page isn't enough.
+async function markOwner() {
+  const token = store.get(TOKEN_KEY);
+  if (!token) return;
+  const r = await fetch(`https://api.github.com/repos/${REPO}`, { headers: ghHeaders(token), cache: 'no-store' }).catch(() => null);
+  if (!r?.ok || !(await r.json()).permissions?.push) return;
+  store.set('yash-owner', '1');
+  document.documentElement.classList.add('is-owner');
+}
+markOwner();
 
 const params = new URLSearchParams(location.search);
 const EDIT = /^content\/(blog|courses)\/[\w.-]+\.md$/.test(params.get('edit') || '') ? params.get('edit') : null;
@@ -749,6 +758,7 @@ $('#w-save-token').addEventListener('click', () => {
   const t = tokenIn.value.trim();
   if (!/^(github_pat_|ghp_)\w+/.test(t)) { toast('That doesn’t look like a GitHub token: it should start with github_pat_'); tokenIn.focus(); return; }
   store.set(TOKEN_KEY, t); showSetupState(); setup.open = false;
+  markOwner();
   toast('Token saved on this device. Press Publish.');
 });
 $('#w-forget').addEventListener('click', () => { store.del(TOKEN_KEY); showSetupState(); toast('Token removed from this device'); });

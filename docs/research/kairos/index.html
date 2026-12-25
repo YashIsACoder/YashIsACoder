@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Growing a hash map without the pause: Yashwanth Madan</title>
+  <meta name="description" content="KAIROS is a C++20 hash map that spreads each resize over later inserts. What that buys, what it costs, and why three steps per key are enough.">
+  <meta property="og:title" content="Growing a hash map without the pause: Yashwanth Madan">
+  <meta property="og:description" content="KAIROS is a C++20 hash map that spreads each resize over later inserts. What that buys, what it costs, and why three steps per key are enough.">
+  
+  <link rel="canonical" href="https://yashisacoder.github.io/YashIsACoder/research/kairos/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Yashwanth Madan">
+  <meta property="og:url" content="https://yashisacoder.github.io/YashIsACoder/research/kairos/">
+  <meta property="og:image" content="https://yashisacoder.github.io/YashIsACoder/og/research-kairos.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Growing a hash map without the pause: Yashwanth Madan">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Growing a hash map without the pause: Yashwanth Madan">
+  <meta name="twitter:description" content="KAIROS is a C++20 hash map that spreads each resize over later inserts. What that buys, what it costs, and why three steps per key are enough.">
+  <meta name="twitter:image" content="https://yashisacoder.github.io/YashIsACoder/og/research-kairos.png">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/rss+xml" title="Yashwanth Madan: writing" href="../../feed.xml">
+  <script>(function(){var t=null;try{t=localStorage.getItem('yash-theme')}catch(e){}var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';try{if(localStorage.getItem('yash-owner')==='1')document.documentElement.classList.add('is-owner')}catch(e){}})()</script>
+  <script>addEventListener('pagereveal',function(e){if(!e.viewTransition)return;try{var k=sessionStorage.getItem('yash-morph'),p=k&&document.querySelector('[data-morph="'+k+'"]');if(p){p.style.viewTransitionName='picture';e.viewTransition.finished.then(function(){p.style.viewTransitionName=''})}}catch(x){}})</script>
+  <script type="speculationrules">{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/YashIsACoder/*"},{"not":{"href_matches":["/YashIsACoder/write/*","/*.pdf","/*.xml"]}}]},"eagerness":"moderate"}]}</script>
+  <link rel="preload" href="../../assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css">
+  <link rel="stylesheet" href="../../assets/css/site.css?v=3ee7b1c9">
+  <script type="module" src="../../assets/js/site.js?v=3ee7b1c9"></script>
+  <script type="module" src="../../assets/js/demos.js?v=3ee7b1c9"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap site-head">
+    <a class="site-head__name" href="../../">Yashwanth Madan</a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="../../blog/">Writing</a>
+      <a href="../../projects/">Projects</a>
+      <a href="../../research/" aria-current="page">Research</a>
+      <a href="../../#work">Work</a>
+      <a href="../../courses/">Courses</a>
+      <a href="../../cv.pdf">CV</a>
+      <a href="../../write/" data-owner>Write</a>
+      <button type="button" class="site-search" data-cmdk aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span><kbd>⌘K</kbd></button></nav>
+  </header>
+  <main id="main" class="wrap">
+    <article class="page">
+      <span class="crumbs"><a href="../">Research</a>, C++20 library and study, 2026</span>
+      <h1 class="page__h">Growing a hash map without the pause</h1>
+      <p class="page__lede">How much of a resize can be spread over the inserts that follow, and what does that cost? KAIROS is the map I built to find out.</p>
+
+      <div class="project__try rtry"><div class="demo demo--grow" data-demo="grow"><noscript><p class="demo__note">This figure needs JavaScript.</p></noscript></div></div>
+
+      <div class="rgrid">
+        <section>
+          <h2>The question</h2>
+          <p>A table can take a million keys quickly and still leave one caller waiting. When it fills up, it rebuilds itself, and whoever made that insert pays for all of it. If you are cancelling an order, that is a bad moment to wait.</p>
+        </section>
+        <section>
+          <h2>The idea</h2>
+          <p>Keep both tables for a while. Every new key goes into the bigger one and pays for three small steps through the old one. Entries never move in memory, so a pointer to one stays good while the table grows.</p>
+        </section>
+        <section>
+          <h2>What I found</h2>
+          <p>KAIROS had the shortest worst pause in all 16 matched rounds against libc++, Abseil and Boost. It also had the slowest 99.9th percentile of the four, because many inserts now do a little extra work.</p>
+        </section>
+      </div>
+
+      <ul class="facts">
+        <li><b>215 µs</b>slowest insert, against 742 µs for the next best</li>
+        <li><b>16 of 16</b>rounds with the shortest worst pause</li>
+        <li><b>3</b>steps at most for each new key</li>
+      </ul>
+
+      <section class="rblock" aria-labelledby="tail-h">
+        <h2 class="rblock__h" id="tail-h">Where the slow inserts are</h2>
+        <p class="rblock__sub">How many of 1.6 million string inserts took at least a given time, on an Apple M1 Pro. Both axes are logarithmic. Move along the chart to compare the four maps at any point.</p>
+        <div class="project__try rtry"><div class="demo demo--tail" data-demo="tail"><noscript><p class="demo__note">This figure needs JavaScript.</p></noscript></div></div>
+      </section>
+
+      <section class="rblock" aria-labelledby="steps-h">
+        <h2 class="rblock__h" id="steps-h">Each fix showed the next pause</h2>
+        <p class="rblock__sub">Slowest of 100,000 inserts, median of 12 runs for the first three versions.</p>
+        <ol class="rbars">
+          <li style="--w:100%"><span>Rebuild everything at once</span><b>18.3 ms</b></li>
+          <li style="--w:11.2%"><span>Keep entries in one array and relink them by index</span><b>2.05 ms</b></li>
+          <li style="--w:2.5%"><span>Spread the relinking over later inserts</span><b>0.46 ms</b></li>
+          <li class="is-us" style="--w:1.3%"><span>Store entries in blocks of 256, so the array never has to be copied</span><b>0.24 ms</b></li>
+        </ol>
+        <p class="rmine">The last row comes from a later test of 20 runs, where the version before it measured 0.59 ms. By then the longest pause was no longer moving entries. It was copying the array they lived in.</p>
+      </section>
+
+      <section class="rblock" aria-labelledby="proof-h">
+        <h2 class="rblock__h" id="proof-h">Why three steps are enough</h2>
+        <p class="rblock__sub">The old table has to be empty before the new one fills up.</p>
+        <dl class="thm">
+          <div class="thm__row">
+            <dt>The work</dt>
+            <dd><p>A table of <span class="tex" data-tex="m"><!--tex--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi></mrow><annotation encoding="application/x-tex">m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span><!--/tex--></span> buckets grows when it is three quarters full. That leaves every bucket to pass and every entry to move.</p><span class="tex tex--display" data-tex="m + \tfrac{3}{4}m = \tfrac{7}{4}m \text{ steps}"><!--tex--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>m</mi><mo>+</mo><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>3</mn><mn>4</mn></mfrac></mstyle><mi>m</mi><mo>=</mo><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>7</mn><mn>4</mn></mfrac></mstyle><mi>m</mi><mtext> steps</mtext></mrow><annotation encoding="application/x-tex">m + \tfrac{3}{4}m = \tfrac{7}{4}m \text{ steps}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">7</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord mathnormal">m</span><span class="mord text"><span class="mord"> steps</span></span></span></span></span></span><!--/tex--></span></dd>
+          </div>
+          <div class="thm__row">
+            <dt>The time</dt>
+            <dd><p>The new table is twice the size, so at least <span class="tex" data-tex="\tfrac{3}{4}m"><!--tex--><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>3</mn><mn>4</mn></mfrac></mstyle><mi>m</mi></mrow><annotation encoding="application/x-tex">\tfrac{3}{4}m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord mathnormal">m</span></span></span></span><!--/tex--></span> new keys arrive before it reaches three quarters full. Each pays for three steps.</p><span class="tex tex--display" data-tex="3 \cdot \tfrac{3}{4}m = \tfrac{9}{4}m \;\ge\; \tfrac{7}{4}m"><!--tex--><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>3</mn><mo>⋅</mo><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>3</mn><mn>4</mn></mfrac></mstyle><mi>m</mi><mo>=</mo><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>9</mn><mn>4</mn></mfrac></mstyle><mi>m</mi><mtext>  </mtext><mo>≥</mo><mtext>  </mtext><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>7</mn><mn>4</mn></mfrac></mstyle><mi>m</mi></mrow><annotation encoding="application/x-tex">3 \cdot \tfrac{3}{4}m = \tfrac{9}{4}m \;\ge\; \tfrac{7}{4}m</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">9</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1901em;vertical-align:-0.345em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">7</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord mathnormal">m</span></span></span></span></span><!--/tex--></span></dd>
+          </div>
+        </dl>
+        <p class="rkey">This holds even if every key lands in one bucket, because passing an empty bucket counts as a step too. It bounds the moving, not the clock: the new table’s bucket array is still allocated and cleared in one go.</p>
+      </section>
+
+      <section class="rblock" aria-labelledby="where-h">
+        <h2 class="rblock__h" id="where-h">When not to use it</h2>
+        <p class="rmine">If you know how many keys are coming, reserve the space. With room reserved, the worst pauses of all four maps were within 9 µs of each other. If total speed matters more than the worst case, use a flat map: Abseil built the whole table at 14.6 million keys a second and KAIROS at 6.5 million.</p>
+      </section>
+      <p class="rkey rkey--end">The code isn’t public yet. Release coming soon.</p>
+    </article>
+
+  </main>
+  <footer class="wrap site-foot">
+    <a data-mail data-show href="../../">Email me</a>
+    <span class="site-foot__links">
+      <a href="https://github.com/YashIsACoder" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/yashwanth-madan-7ab57b282" rel="noopener">LinkedIn</a>
+      <a href="../../cv.pdf">CV</a>
+      <a href="../../courses/">Courses</a>
+      <a href="../../feed.xml">RSS</a>
+    </span>
+    <span class="theme" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+    </span>
+  </footer>
+</body>
+</html>
