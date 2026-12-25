@@ -13,7 +13,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const FONTS = ['archivo-semibold-condensed.ttf', 'archivo-regular.ttf', 'newsreader-italic.ttf'].map((f) => path.join(HERE, 'og', f));
 const METRICS = JSON.parse(fs.readFileSync(path.join(HERE, 'og', 'metrics.json'), 'utf8'));
 const W = 1200, H = 630, PAD = 76;
-const C = { bg: '#F2F4F7', ink: '#18202B', ink2: '#3E4855', accent: '#2A44B8', band: '#C5D0F2', line: '#D3D9E1' };
+const C = { bg: '#FFFFFF', ink: '#14181A', ink2: '#485055', accent: '#0B6B4D', band: '#CFE6DC', line: '#E1E5E6' };
 const FAM = { display: 'OG Archivo Display', text: 'OG Archivo Text', serif: 'OG Newsreader Italic' };
 
 const xml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

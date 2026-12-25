@@ -6,7 +6,7 @@
   <title>Yashwanth Madan</title>
   <meta name="description" content="Yashwanth Madan studies computer science and statistics at UNSW Sydney, and builds statistical models and exact algorithms in C++ and Python.">
   <meta property="og:title" content="Yashwanth Madan">
-  <meta property="og:description" content="Statistical models and exact algorithms, mostly in C++ and Python.">
+  <meta property="og:description" content="Writing and projects on C++, algorithms, statistics and markets.">
   <link rel="canonical" href="https://yashisacoder.github.io/YashIsACoder/">
   <!-- share:start -->
   <meta property="og:type" content="website">
@@ -26,20 +26,21 @@
   <link rel="alternate" type="application/rss+xml" title="Yashwanth Madan: writing" href="feed.xml">
   <script>(function(){var t=null;try{t=localStorage.getItem('yash-theme')}catch(e){}var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';try{if(localStorage.getItem('yash-owner')==='1')document.documentElement.classList.add('is-owner')}catch(e){}})()</script>
   <link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/newsreader-latin-text-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/katex/katex.min.css">
-  <link rel="stylesheet" href="assets/css/site.css?v=180a9824">
-  <script type="module" src="assets/js/site.js?v=180a9824"></script>
-  <script type="module" src="assets/js/home.js?v=180a9824"></script>
+  <link rel="stylesheet" href="assets/css/site.css?v=eb1ce3ac">
+  <script type="module" src="assets/js/site.js?v=eb1ce3ac"></script>
+  <script type="module" src="assets/js/demos.js?v=eb1ce3ac"></script>
 </head>
-<body>
+<body data-old="{&quot;hash-map&quot;:&quot;hash-map&quot;,&quot;kairos&quot;:&quot;hash-map&quot;,&quot;order-book&quot;:&quot;order-book&quot;,&quot;event-replay&quot;:&quot;order-book&quot;,&quot;karp&quot;:&quot;karp&quot;,&quot;3821-viz&quot;:&quot;karp&quot;,&quot;dmdp&quot;:&quot;karp&quot;,&quot;solar&quot;:&quot;solar&quot;,&quot;ecm&quot;:&quot;solar&quot;,&quot;solarroute&quot;:&quot;solar&quot;,&quot;solar-ecm-cpp&quot;:&quot;solar&quot;,&quot;bond-auctions&quot;:&quot;bond-auctions&quot;,&quot;stage-bond&quot;:&quot;bond-auctions&quot;,&quot;options&quot;:&quot;options&quot;,&quot;payoff-lab&quot;:&quot;options&quot;,&quot;mental-arithmetic&quot;:&quot;mental-arithmetic&quot;,&quot;quantsprint&quot;:&quot;mental-arithmetic&quot;,&quot;neural-network&quot;:&quot;neural-network&quot;,&quot;cpp-mlp&quot;:&quot;neural-network&quot;,&quot;random-walks&quot;:&quot;random-walks&quot;,&quot;random-walk-sim&quot;:&quot;random-walks&quot;,&quot;stage-cycle&quot;:&quot;karp&quot;,&quot;stage-ecm&quot;:&quot;solar&quot;}">
   <a class="skip" href="#main">Skip to content</a>
   <header class="wrap site-head">
     <a class="site-head__name" href="./">Yashwanth Madan</a>
     <nav class="site-nav" aria-label="Sections">
-      <a href="#work">Work</a>
-      <a href="#research">Research</a>
-      <a href="#projects">Projects</a>
       <a href="blog/">Writing</a>
+      <a href="projects/">Projects</a>
+      <a href="research/">Research</a>
+      <a href="#work">Work</a>
       <a href="courses/">Courses</a>
       <a href="cv.pdf">CV</a>
       <a href="write/" data-owner>Write</a>
@@ -48,164 +49,140 @@
   </header>
 
   <main id="main" class="wrap">
-    <section class="hero" aria-labelledby="hero-h">
-      <h1 id="hero-h">I build statistical models for markets and exact algorithms for graphs, in C++ and Python.</h1>
-      <p class="hero__lede">I study computer science and statistics at UNSW Sydney. This year I modelled government bond auctions at the Commonwealth Bank of Australia, and proved when Karp’s algorithm can skip most of its work. I’m looking for an honours thesis in algorithms or C++.</p>
+    <section class="intro" aria-labelledby="intro-h">
+      <h1 id="intro-h">I build statistical models for markets and exact algorithms for graphs, in C++ and Python.</h1>
+      <p>I study computer science and statistics at UNSW Sydney, and in 2026 I worked on market data and bond auctions at the Commonwealth Bank. I’m looking for software engineering internships in trading, and an honours thesis in algorithms or C++.</p>
     </section>
 
-    <section class="stage theatre" aria-label="Things to try" data-stage>
-      <div class="theatre__inner">
-        <div class="stage__top">
-          <div class="stage__tabs" role="tablist" aria-label="Pick one to try">
-            <span class="stage__ink" aria-hidden="true"></span>
-            <button type="button" role="tab" id="tab-bond" aria-controls="stage-bond" aria-selected="true">Bond auctions</button>
-            <button type="button" role="tab" id="tab-cycle" aria-controls="stage-cycle" aria-selected="false" tabindex="-1">Algorithms</button>
-            <button type="button" role="tab" id="tab-ecm" aria-controls="stage-ecm" aria-selected="false" tabindex="-1">ECM</button>
-          </div>
-          <p class="stage__hint">Use the arrows to switch</p>
-        </div>
-        <div class="stage__body">
-        <button type="button" class="stage__arrow stage__arrow--prev" data-step="-1" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button type="button" class="stage__arrow stage__arrow--next" data-step="1" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-        <div class="stage__panels">
-          <div class="stage__panel is-active" role="tabpanel" id="stage-bond" aria-labelledby="tab-bond" data-panel="bond">
-            <div class="bond">
-              <div class="bond__book">
-                <p class="stage__h">One tender</p>
-                <div class="bond__plot" data-book></div>
-                <p class="bond__note" data-book-note></p>
-              </div>
-              <div class="bond__gp">
-                <p class="stage__h">What the Gaussian process has learnt</p>
-                <div class="bond__plot bond__plot--gp" data-bondgp></div>
-              </div>
-            </div>
-            <div class="stage__bar">
-              <p><b data-bond-read aria-live="polite"></b> Each simulated tender clears on the left: bids fill from the lowest yield up until the offer runs out. Its result lands on the right, where a Gaussian process, the model I used for bond auctions at CBA, learns how demand moves the price. The band is how unsure it is. Click the chart to add a tender of your own.</p>
-              <span class="btn-row">
-                <button class="btn" type="button" data-bond-next>Run a tender</button>
-                <button class="btn" type="button" data-bond-reset>Start again</button>
-              </span>
-            </div>
-          </div>
-          <div class="stage__panel" role="tabpanel" id="stage-cycle" aria-labelledby="tab-cycle" data-panel="cycle">
-            <div class="stage__plot" data-cycle></div>
-            <div class="stage__bar">
-              <p>Find the loop whose arrows have the highest average weight: click a node, then follow the arrows back to where you started. It’s the question behind my COMP3821 research, and Karp’s algorithm answers it exactly. <span class="sr-only" data-cycle-status aria-live="polite"></span></p>
-              <span class="btn-row">
-                <button class="btn" type="button" data-cycle-best>Show the best loop</button>
-                <button class="btn" type="button" data-cycle-new>New graph</button>
-              </span>
-            </div>
-          </div>
-          <div class="stage__panel" role="tabpanel" id="stage-ecm" aria-labelledby="tab-ecm" data-panel="ecm">
-            <div class="ecmlab">
-              <div class="ecmlab__plot" data-ecm></div>
-              <div class="eled" data-ecm-ledger aria-live="off"></div>
-            </div>
-            <div class="stage__bar">
-              <p><span data-ecm-read aria-live="polite"></span> ECM is my C++ energy model for solar cars. This uses the SR7 2025 Cruiser preset: a 15.28 kWh battery starting at 95%, on a synthetic 240 km stage at 9 am.</p>
-              <span class="btn-row stage__controls">
-                <label class="rng">Speed <output data-ecm-speed-out>85 km/h</output><input type="range" min="50" max="120" step="5" value="85" data-ecm-speed></label>
-                <label class="rng">Sky <output data-ecm-sky-out>clear</output><input type="range" min="0" max="100" step="10" value="100" data-ecm-sky></label>
-              </span>
-            </div>
-          </div>
-        </div>
-        </div>
+    <section id="writing" class="block" aria-labelledby="writing-h">
+      <div class="block__head">
+        <h2 id="writing-h">Writing</h2>
+        <p><a href="write/" data-owner>Write a post</a><a href="blog/">All posts</a><a href="feed.xml">RSS</a></p>
+      </div>
+      <div class="entries">
+<!-- blog:start -->
+<a class="entry entry--lead" data-post="content/blog/2026-12-03-fast-fourier-transform-for-algorithms.md" href="blog/fast-fourier-transform-for-algorithms/"><span class="entry__fig"><svg class="fig" viewBox="0 0 640 420" role="img" aria-label="An 8-point FFT drawn as a butterfly network, with every path that feeds output 5 highlighted"><line class="fig-l" x1="406" y1="26" x2="578" y2="26"/><line class="fig-l" x1="406" y1="236.3" x2="578" y2="26"/><line class="fig-l" x1="406" y1="78.6" x2="578" y2="78.6"/><line class="fig-l" x1="406" y1="288.9" x2="578" y2="78.6"/><line class="fig-l" x1="406" y1="131.1" x2="578" y2="131.1"/><line class="fig-l" x1="406" y1="341.4" x2="578" y2="131.1"/><line class="fig-l" x1="406" y1="183.7" x2="578" y2="183.7"/><line class="fig-l" x1="406" y1="394" x2="578" y2="183.7"/><line class="fig-l" x1="406" y1="236.3" x2="578" y2="236.3"/><line class="fig-l" x1="406" y1="26" x2="578" y2="236.3"/><line class="fig-l" x1="406" y1="341.4" x2="578" y2="341.4"/><line class="fig-l" x1="406" y1="131.1" x2="578" y2="341.4"/><line class="fig-l" x1="406" y1="394" x2="578" y2="394"/><line class="fig-l" x1="406" y1="183.7" x2="578" y2="394"/><line class="fig-l" x1="234" y1="26" x2="406" y2="26"/><line class="fig-l" x1="234" y1="131.1" x2="406" y2="26"/><line class="fig-l" x1="234" y1="131.1" x2="406" y2="131.1"/><line class="fig-l" x1="234" y1="26" x2="406" y2="131.1"/><line class="fig-l" x1="234" y1="183.7" x2="406" y2="183.7"/><line class="fig-l" x1="234" y1="78.6" x2="406" y2="183.7"/><line class="fig-l" x1="234" y1="236.3" x2="406" y2="236.3"/><line class="fig-l" x1="234" y1="341.4" x2="406" y2="236.3"/><line class="fig-l" x1="234" y1="341.4" x2="406" y2="341.4"/><line class="fig-l" x1="234" y1="236.3" x2="406" y2="341.4"/><line class="fig-l" x1="234" y1="394" x2="406" y2="394"/><line class="fig-l" x1="234" y1="288.9" x2="406" y2="394"/><line class="fig-l" x1="62" y1="26" x2="234" y2="26"/><line class="fig-l" x1="62" y1="78.6" x2="234" y2="26"/><line class="fig-l" x1="62" y1="131.1" x2="234" y2="131.1"/><line class="fig-l" x1="62" y1="183.7" x2="234" y2="131.1"/><line class="fig-l" x1="62" y1="236.3" x2="234" y2="236.3"/><line class="fig-l" x1="62" y1="288.9" x2="234" y2="236.3"/><line class="fig-l" x1="62" y1="341.4" x2="234" y2="341.4"/><line class="fig-l" x1="62" y1="394" x2="234" y2="341.4"/><line class="fig-on" x1="406" y1="288.9" x2="578" y2="288.9"/><line class="fig-on" x1="406" y1="78.6" x2="578" y2="288.9"/><line class="fig-on" x1="234" y1="78.6" x2="406" y2="78.6"/><line class="fig-on" x1="234" y1="183.7" x2="406" y2="78.6"/><line class="fig-on" x1="234" y1="288.9" x2="406" y2="288.9"/><line class="fig-on" x1="234" y1="394" x2="406" y2="288.9"/><line class="fig-on" x1="62" y1="78.6" x2="234" y2="78.6"/><line class="fig-on" x1="62" y1="26" x2="234" y2="78.6"/><line class="fig-on" x1="62" y1="183.7" x2="234" y2="183.7"/><line class="fig-on" x1="62" y1="131.1" x2="234" y2="183.7"/><line class="fig-on" x1="62" y1="288.9" x2="234" y2="288.9"/><line class="fig-on" x1="62" y1="236.3" x2="234" y2="288.9"/><line class="fig-on" x1="62" y1="394" x2="234" y2="394"/><line class="fig-on" x1="62" y1="341.4" x2="234" y2="394"/><circle class="fig-dot-on" cx="62" cy="26" r="5"/><circle class="fig-dot-on" cx="62" cy="78.6" r="5"/><circle class="fig-dot-on" cx="62" cy="131.1" r="5"/><circle class="fig-dot-on" cx="62" cy="183.7" r="5"/><circle class="fig-dot-on" cx="62" cy="236.3" r="5"/><circle class="fig-dot-on" cx="62" cy="288.9" r="5"/><circle class="fig-dot-on" cx="62" cy="341.4" r="5"/><circle class="fig-dot-on" cx="62" cy="394" r="5"/><circle class="fig-dot" cx="234" cy="26" r="3.5"/><circle class="fig-dot-on" cx="234" cy="78.6" r="5"/><circle class="fig-dot" cx="234" cy="131.1" r="3.5"/><circle class="fig-dot-on" cx="234" cy="183.7" r="5"/><circle class="fig-dot" cx="234" cy="236.3" r="3.5"/><circle class="fig-dot-on" cx="234" cy="288.9" r="5"/><circle class="fig-dot" cx="234" cy="341.4" r="3.5"/><circle class="fig-dot-on" cx="234" cy="394" r="5"/><circle class="fig-dot" cx="406" cy="26" r="3.5"/><circle class="fig-dot-on" cx="406" cy="78.6" r="5"/><circle class="fig-dot" cx="406" cy="131.1" r="3.5"/><circle class="fig-dot" cx="406" cy="183.7" r="3.5"/><circle class="fig-dot" cx="406" cy="236.3" r="3.5"/><circle class="fig-dot-on" cx="406" cy="288.9" r="5"/><circle class="fig-dot" cx="406" cy="341.4" r="3.5"/><circle class="fig-dot" cx="406" cy="394" r="3.5"/><circle class="fig-dot" cx="578" cy="26" r="3.5"/><circle class="fig-dot" cx="578" cy="78.6" r="3.5"/><circle class="fig-dot" cx="578" cy="131.1" r="3.5"/><circle class="fig-dot" cx="578" cy="183.7" r="3.5"/><circle class="fig-dot" cx="578" cy="236.3" r="3.5"/><circle class="fig-dot-on" cx="578" cy="288.9" r="5"/><circle class="fig-dot" cx="578" cy="341.4" r="3.5"/><circle class="fig-dot" cx="578" cy="394" r="3.5"/><text class="fig-t" x="46" y="31" text-anchor="end">a0</text><text class="fig-t" x="594" y="31" text-anchor="start">X0</text><text class="fig-t" x="46" y="83.6" text-anchor="end">a4</text><text class="fig-t" x="594" y="83.6" text-anchor="start">X1</text><text class="fig-t" x="46" y="136.1" text-anchor="end">a2</text><text class="fig-t" x="594" y="136.1" text-anchor="start">X2</text><text class="fig-t" x="46" y="188.7" text-anchor="end">a6</text><text class="fig-t" x="594" y="188.7" text-anchor="start">X3</text><text class="fig-t" x="46" y="241.3" text-anchor="end">a1</text><text class="fig-t" x="594" y="241.3" text-anchor="start">X4</text><text class="fig-t" x="46" y="293.9" text-anchor="end">a5</text><text class="fig-t fig-t-on" x="594" y="293.9" text-anchor="start">X5</text><text class="fig-t" x="46" y="346.4" text-anchor="end">a3</text><text class="fig-t" x="594" y="346.4" text-anchor="start">X6</text><text class="fig-t" x="46" y="399" text-anchor="end">a7</text><text class="fig-t" x="594" y="399" text-anchor="start">X7</text></svg></span><span class="entry__text"><span class="entry__title">Fast Fourier Transform for Algorithms</span><span class="entry__dek">It&#39;s not just important for signals processing</span><span class="entry__meta">3 Dec 2026, 18 min read</span></span></a>
+<a class="entry" data-post="content/blog/2026-11-25-to-push-or-to-emplace.md" href="blog/to-push-or-to-emplace/"><span class="entry__fig"><svg class="fig" viewBox="0 0 640 420" role="img" aria-label="push_back building a temporary and moving it into the vector, and emplace_back building the object in place"><text class="fig-code" x="0" y="20" text-anchor="start">v.push_back(T(42));</text><rect class="fig-cell" x="92" y="112" width="74" height="74"/><rect class="fig-cell" x="166" y="112" width="74" height="74"/><rect class="fig-cell" x="240" y="112" width="74" height="74"/><rect class="fig-cell-on" x="314" y="112" width="74" height="74"/><rect class="fig-cell-free" x="388" y="112" width="74" height="74"/><rect class="fig-cell-free" x="462" y="112" width="74" height="74"/><text class="fig-t" x="76" y="155" text-anchor="end">vector</text><rect class="fig-temp" x="314" y="30" width="74" height="56"/><text class="fig-t" x="402" y="57" text-anchor="start">temporary, then moved</text><line class="fig-on" x1="351" y1="74" x2="351" y2="103"/><path class="fig-head" d="M345,100 h12 l-6,9 z"/><text class="fig-code" x="0" y="238" text-anchor="start">v.emplace_back(42);</text><rect class="fig-cell" x="92" y="330" width="74" height="74"/><rect class="fig-cell" x="166" y="330" width="74" height="74"/><rect class="fig-cell" x="240" y="330" width="74" height="74"/><rect class="fig-cell-on" x="314" y="330" width="74" height="74"/><rect class="fig-cell-free" x="388" y="330" width="74" height="74"/><rect class="fig-cell-free" x="462" y="330" width="74" height="74"/><text class="fig-t" x="76" y="373" text-anchor="end">vector</text><text class="fig-t fig-t-on" x="365" y="308" text-anchor="start">built in place</text><line class="fig-on" x1="351" y1="292" x2="351" y2="321"/><path class="fig-head" d="M345,318 h12 l-6,9 z"/></svg></span><span class="entry__text"><span class="entry__title">To Push or to Emplace</span><span class="entry__dek">Two seemingly identical methods but serve different purposes</span><span class="entry__meta">30 Nov 2026, 6 min read</span></span></a>
+<a class="entry" data-post="content/blog/2026-11-25-dilworths-theorem.md" href="blog/dilworths-theorem/"><span class="entry__fig"><svg class="fig" viewBox="0 0 640 420" role="img" aria-label="An array of 12 numbers covered by 4 increasing subsequences, with a decreasing subsequence of length 4 highlighted"><line class="fig-l" x1="34" y1="386" x2="606" y2="386"/><polyline class="fig-chain" points="34,214.4 138,152.9 242,91.5 450,60.7 606,30"/><polyline class="fig-chain" points="86,306.5 190,245.1 346,183.6 554,122.2"/><polyline class="fig-chain" points="294,337.3 398,275.8"/><polyline class="fig-chain" points="502,368"/><polyline class="fig-on fig-dash" points="34,214.4 86,306.5 294,337.3 502,368"/><circle class="fig-dot-on" cx="34" cy="214.4" r="7"/><text class="fig-t fig-t-on" x="34" y="408" text-anchor="middle">6</text><circle class="fig-dot-on" cx="86" cy="306.5" r="7"/><text class="fig-t fig-t-on" x="86" y="408" text-anchor="middle">3</text><circle class="fig-dot" cx="138" cy="152.9" r="5"/><text class="fig-t" x="138" y="408" text-anchor="middle">8</text><circle class="fig-dot" cx="190" cy="245.1" r="5"/><text class="fig-t" x="190" y="408" text-anchor="middle">5</text><circle class="fig-dot" cx="242" cy="91.5" r="5"/><text class="fig-t" x="242" y="408" text-anchor="middle">10</text><circle class="fig-dot-on" cx="294" cy="337.3" r="7"/><text class="fig-t fig-t-on" x="294" y="408" text-anchor="middle">2</text><circle class="fig-dot" cx="346" cy="183.6" r="5"/><text class="fig-t" x="346" y="408" text-anchor="middle">7</text><circle class="fig-dot" cx="398" cy="275.8" r="5"/><text class="fig-t" x="398" y="408" text-anchor="middle">4</text><circle class="fig-dot" cx="450" cy="60.7" r="5"/><text class="fig-t" x="450" y="408" text-anchor="middle">11</text><circle class="fig-dot-on" cx="502" cy="368" r="7"/><text class="fig-t fig-t-on" x="502" y="408" text-anchor="middle">1</text><circle class="fig-dot" cx="554" cy="122.2" r="5"/><text class="fig-t" x="554" y="408" text-anchor="middle">9</text><circle class="fig-dot" cx="606" cy="30" r="5"/><text class="fig-t" x="606" y="408" text-anchor="middle">12</text></svg></span><span class="entry__text"><span class="entry__title">Dilworth&#39;s theorem</span><span class="entry__dek">Relationship between min count to max size</span><span class="entry__meta">25 Nov 2026, 7 min read</span></span></a>
+<!-- blog:end -->
       </div>
     </section>
 
-    <section id="work" class="section" aria-labelledby="work-h">
-      <h2 class="section__h" id="work-h">Work</h2>
-      <div class="jobs" data-timeline>
-        <span class="jobs__line" aria-hidden="true"><span class="jobs__fill"></span></span>
+    <section id="projects" class="block" aria-labelledby="projects-h">
+      <div class="block__head">
+        <h2 id="projects-h">Projects</h2>
+        <p><a href="projects/">All projects</a></p>
+      </div>
+      <div class="projects">
+<!-- projects:start -->
+<article class="project">
+  <div class="project__text">
+    <h3><a href="projects/#hash-map">A hash map without the resize pause</a></h3>
+    <p class="project__one">It moves at most three entries per insert, instead of stopping to rehash the whole table at once.</p>
+    <p>In 16 matched runs of 100,000 string inserts, its slowest insert had a median of 215 µs, against 742 µs for libc++, 972 µs for Abseil and 1,400 µs for Boost. The cost is the ordinary case: its p99.9 was the highest of the four, at 1.94 µs. If you know the final size, calling reserve gets rid of most of the difference.</p>
+    
+    <p class="project__meta">C++20, <span class="mono">KAIROS</span></p>
+    <p class="project__meta">The code isn’t public yet. Release coming soon.</p>
+    
+  </div>
+  <div class="demo demo--tail" data-demo="tail"><noscript><p class="demo__note">This figure needs JavaScript.</p></noscript></div>
+</article>
+<article class="project">
+  <div class="project__text">
+    <h3><a href="projects/#order-book">Limit order book and matching engine</a></h3>
+    <p class="project__one">Price-time priority for one instrument: add, cancel, modify, best bid and ask, and depth.</p>
+    <p>The panel follows the same matching rules in JavaScript. Each block is one resting order, and the leftmost at each price trades first.</p>
+    
+    <p class="project__meta">C++20, <span class="mono">lowlat</span></p>
+    
+    <p class="links"><a href="https://github.com/YashIsACoder/lowlat/tree/main/MatchingEngine" rel="noopener">Source</a></p>
+  </div>
+  <div class="demo demo--book" data-demo="book"><noscript><p class="demo__note">This figure needs JavaScript.</p></noscript></div>
+</article>
+<article class="project">
+  <div class="project__text">
+    <h3><a href="projects/#karp">Pruning Karp’s algorithm</a></h3>
+    <p class="project__one">A test that lets Karp’s algorithm skip parts of a graph and still return the exact answer.</p>
+    <p>We proved it never changes an answer, then checked it: 136 graphs with every solver agreeing, and no wrong skips out of 3,037. On graphs built to be hard for Howard’s method it was up to 411 times faster. On real circuits Howard’s method still wins, and the write-up says why.</p>
+    
+    <p class="project__meta">C++, TypeScript, <span class="mono">dmdp</span></p>
+    
+    <p class="links"><a href="research/">Read the research</a><a href="https://yashisacoder.github.io/3821-viz/compare.html" rel="noopener">Watch the solvers race</a></p>
+  </div>
+  <div class="demo demo--growth" data-demo="growth"><noscript><p class="demo__note">This figure needs JavaScript.</p></noscript></div>
+</article>
+<article class="project">
+  <div class="project__text">
+    <h3><a href="projects/#solar">Solar race simulator</a></h3>
+    <p class="project__one">How fast should a solar car drive? It tests pacing plans against thousands of weather draws.</p>
+    <p>It runs 100,000 weather draws for three pacing plans over a 28-leg route in 1.5 seconds on a laptop. It grew out of strategy work at Sunswift Racing. The routes are synthetic.</p>
+    
+    <p class="project__meta">C++20, Python, <span class="mono">ecm</span></p>
+    
+    <p class="links"><a href="labs/ecm/index.html">Replay Darwin to Adelaide</a><a href="https://github.com/YashIsACoder/ecm" rel="noopener">Source</a></p>
+  </div>
+  <div class="demo demo--ecm" data-demo="ecm"><noscript><p class="demo__note">This figure needs JavaScript.</p></noscript></div>
+</article>
+<!-- projects:end -->
+      </div>
+    </section>
+
+    <section id="work" class="block" aria-labelledby="work-h">
+      <div class="block__head">
+        <h2 id="work-h">Work and study</h2>
+        <p><a href="cv.pdf">CV</a></p>
+      </div>
+      <div class="jobs">
         <article class="job">
-          <span class="mark" aria-hidden="true"><span class="mark__mono" style="-webkit-mask-image:url(assets/logos/cba-mono.png);mask-image:url(assets/logos/cba-mono.png)"></span><img src="assets/logos/cba.svg" alt="" width="48" height="48"></span>
+          <p class="job__when">Mar – Sep 2026</p>
+          <img class="job__logo" src="assets/logos/cba.svg" alt="" width="36" height="36" loading="lazy">
           <div>
             <h3>Commonwealth Bank of Australia</h3>
             <p class="job__role">Data Science Intern, Institutional Banking &amp; Markets</p>
-            <p class="job__text">Gaussian process models of government bond auctions, modelling bid price and spread. A reusable exchange-data platform that turns high-frequency order book data into features for time-series models. An H2O.ai credit recommendation system, released through GitHub Actions and monitored in production.</p>
+            <ul>
+              <li>Cut a full pull of treasury futures and government bond data from about a week to two hours, by rebuilding the downloader on Polars lazy queries and moving it to EC2.</li>
+              <li>Built the scheduler that runs those pulls across parallel workers, and the engine that turns raw order book ticks into features for time-series models.</li>
+              <li>Modelled bid price and spread in government bond auctions with Gaussian processes.</li>
+              <li>Shipped a credit recommendation model to production through GitHub Actions, with scheduled checks for drift.</li>
+            </ul>
           </div>
-          <p class="job__when">Mar – Sep 2026</p>
         </article>
         <article class="job">
-          <span class="mark mark--sun" aria-hidden="true"><svg viewBox="12 22 232 146" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 137c45-20 84-30 123-29 18 0 32 10 45 18 16 4 29 8 41 17 7 5 9 11 8 20" stroke-width="9"/><path d="M21 157h214" stroke-width="7"/></g><g class="stars"><path d="M154 42l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/><path d="M198 33l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/><path d="M210 81l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/><path d="M184 93l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path d="M157 124l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/></g></svg></span>
+          <p class="job__when">Apr 2025 – May 2026</p>
+          <svg class="job__logo job__logo--sun" viewBox="12 22 232 146" aria-hidden="true" focusable="false"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M22 137c45-20 84-30 123-29 18 0 32 10 45 18 16 4 29 8 41 17 7 5 9 11 8 20" stroke-width="9"/><path d="M21 157h214" stroke-width="7"/></g><g class="stars"><path d="M154 42l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/><path d="M198 33l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/><path d="M210 81l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/><path d="M184 93l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/><path d="M157 124l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z"/></g></svg>
           <div>
             <h3>Sunswift Racing</h3>
-            <p class="job__role">Performance Optimisation Engineer</p>
-            <p class="job__text">Python simulation software that recommends race speeds for UNSW’s solar car when the weather is uncertain, and the cloud infrastructure for an energy prediction model on SageMaker, fed by the car’s telemetry.</p>
+            <p class="job__role">Performance Optimisation Engineer, UNSW solar car team</p>
+            <ul>
+              <li>Wrote the race strategy simulator, which tests pacing plans against more than 100,000 weather scenarios in a run.</li>
+              <li>Set up the energy prediction model on AWS SageMaker, fed by the car’s telemetry.</li>
+            </ul>
           </div>
-          <p class="job__when">2025 – 2026</p>
         </article>
         <article class="job">
-          <span class="mark" aria-hidden="true"><span class="mark__mono" style="-webkit-mask-image:url(assets/logos/unsw-mono.png);mask-image:url(assets/logos/unsw-mono.png)"></span><img src="assets/logos/unsw.png" alt="" width="48" height="48"></span>
-          <div>
-            <h3>UNSW School of Computer Science and Engineering</h3>
-            <p class="job__role">Tutor, COMP3110</p>
-            <p class="job__text">Tutorials and labs for COMP3110.</p>
-          </div>
-          <p class="job__when">2026 – now</p>
-        </article>
-        <article class="job">
-          <span class="mark" aria-hidden="true"><span class="mark__mono" style="-webkit-mask-image:url(assets/logos/anzhfr-mono.png);mask-image:url(assets/logos/anzhfr-mono.png)"></span><img src="assets/logos/anzhfr.png" alt="" width="48" height="48"></span>
-          <div>
-            <h3>UNSW and ANZHFR Health Datathon</h3>
-            <p class="job__role">First place</p>
-            <p class="job__text">Our team built the winning model predicting delirium after hip-fracture surgery.</p>
-          </div>
-          <p class="job__when">Dec 2025</p>
-        </article>
-        <article class="job">
-          <span class="mark" aria-hidden="true"><span class="mark__mono" style="-webkit-mask-image:url(assets/logos/swans-mono.png);mask-image:url(assets/logos/swans-mono.png)"></span><img src="assets/logos/swans.png" alt="" width="48" height="48"></span>
+          <p class="job__when">Feb – May 2025</p>
+          <img class="job__logo" src="assets/logos/swans.png" alt="" width="36" height="36" loading="lazy">
           <div>
             <h3>Sydney Swans</h3>
             <p class="job__role">Data Engineering Intern</p>
-            <p class="job__text">AWS pipelines for performance analytics, and production SQL pipelines for coaches and sports scientists, made more reliable and twice as fast.</p>
+            <ul>
+              <li>Halved the runtime of the production SQL pipelines used by coaches and sports scientists, and made them more reliable.</li>
+              <li>Built AWS pipelines that bring in performance data from REST APIs.</li>
+            </ul>
           </div>
-          <p class="job__when">Feb – May 2025</p>
         </article>
-      </div>
-    </section>
-
-    <section id="research" class="section" aria-labelledby="research-h">
-      <div>
-        <h2 class="section__h" id="research-h">Research</h2>
-      </div>
-      <div>
-        <h3 class="rs__title">Skipping the work</h3>
-        <p class="rs__who">With Khoi Nguyen Nguyen, Trung Hieu Nguyen and Ting Bai, for COMP3821 at UNSW.</p>
-        <p class="rs__text">On a deterministic MDP, the best long-run average reward is the best cycle you can reach. We proved a test that lets Karp’s algorithm skip whole components without changing a single answer, then built a C++ library to measure it.</p>
-        <ul class="facts">
-          <li><b>136</b>graphs, every solver agreeing on every answer</li>
-          <li><b>0</b>wrong skips out of 3,037</li>
-          <li><b>411×</b>faster than Howard’s method on graphs built to be hard for it</li>
-        </ul>
-        <p class="links">
-          <a href="research/">Read the research</a>
-          <a href="https://yashisacoder.github.io/3821-viz/compare.html" rel="noopener">Watch the solvers race</a>
-        </p>
-      </div>
-    </section>
-
-    <section id="projects" class="section" aria-labelledby="projects-h">
-      <div>
-        <h2 class="section__h" id="projects-h">Projects</h2>
-        <p class="section__more muted">Open one to read about it. The ones marked Live run right here.</p>
-      </div>
-      <div class="pgroups" data-projects></div>
-    </section>
-
-    <section id="writing" class="section" aria-labelledby="writing-h">
-      <div>
-        <h2 class="section__h" id="writing-h"><a href="blog/">Writing</a></h2>
-        <p class="section__more"><a href="blog/">All writing</a></p>
-        <p class="section__more" data-owner><a href="write/">Write a post</a></p>
-      </div>
-      <div class="cards">
-<!-- blog:start -->
-<a class="card" data-post="content/blog/2026-11-25-dilworths-theorem.md" href="blog/dilworths-theorem/"><span class="card__date">25 Nov 2026</span><span class="card__title">Dilworth&#39;s theorem</span><span class="card__dek">Relationship between min count to max size</span></a>
-<!-- blog:end -->
+        <article class="job">
+          <p class="job__when">2023 – 2028</p>
+          <img class="job__logo" src="assets/logos/unsw.png" alt="" width="36" height="36" loading="lazy">
+          <div>
+            <h3>UNSW Sydney</h3>
+            <p class="job__role">Computer Science and Advanced Science (Honours), majoring in statistics</p>
+            <ul>
+              <li>Tutor for COMP3110 since 2026.</li>
+              <li>Courses include Data and Algorithms in Trading, taught with Optiver, Extended Algorithms, and Bayesian Inference.</li>
+            </ul>
+          </div>
+        </article>
       </div>
     </section>
   </main>

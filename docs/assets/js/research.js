@@ -63,9 +63,11 @@ function draw(box) {
   box.replaceChildren(svg);
 }
 
-const boxes = document.querySelectorAll('[data-rchart]');
-boxes.forEach((box) => {
-  draw(box);
-  let last = box.clientWidth;
-  new ResizeObserver(() => { if (box.clientWidth !== last) { last = box.clientWidth; draw(box); } }).observe(box);
-});
+export function mountCharts(root = document) {
+  root.querySelectorAll('[data-rchart]').forEach((box) => {
+    draw(box);
+    let last = box.clientWidth;
+    new ResizeObserver(() => { if (box.clientWidth !== last) { last = box.clientWidth; draw(box); } }).observe(box);
+  });
+}
+mountCharts();

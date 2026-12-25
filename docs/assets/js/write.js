@@ -20,11 +20,11 @@ import {
 } from '../vendor/codemirror.js';
 import { marked } from '../vendor/marked.esm.js';
 import katex from '../vendor/katex.mjs';
-import { createRenderer, esc, slugify, readTime } from './md.js?v=180a9824';
-import { mountWidgets } from './posts.js?v=180a9824';
-import { renderDiagrams } from './diagrams.js?v=180a9824';
-import { toast } from './site.js?v=180a9824';
-import { REPO, BRANCH, TOKEN_KEY, store, ghHeaders, contentsUrl, sitePath, githubDeleteUrl, deleteFile, followBuild, refreshPages, markGone, unmarkGone } from './github.js?v=180a9824';
+import { createRenderer, esc, slugify, readTime } from './md.js?v=eb1ce3ac';
+import { mountWidgets } from './posts.js?v=eb1ce3ac';
+import { renderDiagrams } from './diagrams.js?v=eb1ce3ac';
+import { toast } from './site.js?v=eb1ce3ac';
+import { REPO, BRANCH, TOKEN_KEY, store, ghHeaders, contentsUrl, sitePath, githubDeleteUrl, deleteFile, followBuild, refreshPages, markGone, unmarkGone } from './github.js?v=eb1ce3ac';
 
 const DRAFT_KEY = 'yash-write-draft';
 const VIEW_KEY = 'yash-write-view';
@@ -361,7 +361,7 @@ function update() {
           <p class="post__kicker"><a>${kind === 'review' ? 'Courses' : 'Writing'}</a>${kind === 'review' && f.course.value ? `<span>${esc(f.course.value)}</span>` : ''}<span>${esc(niceDate(f.date.value || today()))}</span><span>${readTime(words)}</span>${f.draft.checked ? '<span>Draft</span>' : ''}</p>
           <h1>${esc(f.title.value || 'Untitled')}</h1>
           ${f.summary.value.trim() ? `<p class="post__summary">${esc(f.summary.value)}</p>` : ''}
-          <div class="post__by"><span class="avatar" aria-hidden="true">YM</span><span class="post__who"><b>Yashwanth Madan</b><span>Computer science and statistics, UNSW Sydney</span></span>${tags.length ? `<span class="post__tags">${tags.map((t) => `<a>${esc(t)}</a>`).join('')}</span>` : ''}</div>
+          <div class="post__by"><span class="post__who"><b>Yashwanth Madan</b><span>Computer science and statistics, UNSW Sydney</span></span>${tags.length ? `<span class="post__tags">${tags.map((t) => `<a>${esc(t)}</a>`).join('')}</span>` : ''}</div>
         </header>
         ${kind === 'review' ? `<div class="ratings"><span>Difficulty</span><span>${meter(f.difficulty.value)}</span><span>Workload</span><span>${meter(f.workload.value)}</span><span>Enjoyment</span><span>${meter(f.enjoyment.value)}</span><span>Take it again?</span><span>${f.again.checked ? 'Yes' : 'No'}</span>${f.term.value.trim() ? `<span>Taken</span><span>${esc(f.term.value)}</span>` : ''}</div>` : ''}
         <div class="prose">${html}</div>`;

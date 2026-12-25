@@ -1,245 +1,119 @@
-// The projects matrix. Edit this file to add or change a project.
-// row: which domain it belongs to; col: what kind of thing it is.
-// tap: what appears on the right when the project is zoomed —
-//   { kind: 'iframe', src }        an existing lab, loaded on open
-//   { kind: 'solar' }              the solar-leg explorable (home.js)
-//   { kind: 'sprint' }             the playable QuantSprint (home.js)
-//   { kind: 'code', title, lang, code }
-//   { kind: 'image', src, alt }
-
-export const ROWS = [
-  { id: 'markets', name: 'Markets & maths', note: 'options, mental maths, replay', colour: '--peach' },
-  { id: 'solar', name: 'Solar racing', note: 'energy, strategy, Sunswift', colour: '--yellow' },
-  { id: 'algo', name: 'Algorithms & ML', note: 'from scratch, measured', colour: '--mauve' }
-];
-
-export const COLS = [
-  { id: 'browser', name: 'Plays in your browser', note: 'open it, poke it' },
-  { id: 'cpp', name: 'C++ libraries', note: 'CMake, tests, no magic' },
-  { id: 'tool', name: 'Practice tools', note: 'things I train with' }
-];
+// The projects, in the order they appear. The build turns this into the
+// Projects page and the homepage's four; edit here to add or change one.
+//
+//   home: true        show it on the homepage as well
+//   demo              what runs beside it (demos.js), on the Projects page
+//   homeDemo          a different one for the homepage
+//   figure            a drawing made at build time instead (scripts/figures.mjs)
+//   was               ids it used to have, so old links still land
 
 export const PROJECTS = [
   {
-    id: 'payoff-lab', row: 'markets', col: 'browser',
-    name: 'Payoff Lab', lang: 'TypeScript · React', ontap: true,
-    one: 'An options book and Greeks simulator I built for MATH2991, Data and Algorithms in Trading, which UNSW teaches with Optiver.',
+    id: 'hash-map', was: ['kairos'], home: true,
+    name: 'A hash map without the resize pause', lang: 'C++20', repo: 'KAIROS',
+    one: 'It moves at most three entries per insert, instead of stopping to rehash the whole table at once.',
     about: [
-      'Combine calls, puts and futures into one book, then change volatility or time to expiry and watch the value curve, the payoff at expiry and every Greek move together.',
-      'I wanted to see why a butterfly’s value bends the way it does as expiry approaches, rather than memorise it. The lab draws that bend across time.'
+      'When a hash table fills up it normally rehashes everything at once, and whoever made that insert waits. KAIROS spreads the work over the inserts that follow and keeps every entry at a stable address while it happens.',
+      'In 16 matched runs of 100,000 string inserts, its slowest insert had a median of 215 µs, against 742 µs for libc++, 972 µs for Abseil and 1,400 µs for Boost. The cost is the ordinary case: its p99.9 was the highest of the four, at 1.94 µs. If you know the final size, calling reserve gets rid of most of the difference.'
     ],
-    highlights: [
-      'Any mix of long and short calls, puts and futures',
-      'Value today against payoff at expiry, side by side',
-      'Delta, gamma, theta and vega drawn across the whole price range',
-      'Built for MATH2991, Data and Algorithms in Trading (taught with Optiver)'
+    points: [
+      'Tested against a reference map with random operations, and with allocation failures injected',
+      'Address and undefined-behaviour sanitizer builds',
+      'Header-only, with no dependencies beyond the standard library'
     ],
-    stack: ['TypeScript', 'React', 'Black–Scholes'],
-    links: [{ label: 'Open full screen', href: 'labs/payoff/index.html', primary: true }],
-    tap: { kind: 'iframe', src: 'labs/payoff/index.html', label: 'payoff-lab · live' }
+    demo: 'tail',
+    links: [], note: 'The code isn’t public yet. Release coming soon.'
   },
   {
-    id: 'event-replay', row: 'markets', col: 'cpp', brewing: true,
-    name: 'Event-replay engine', lang: 'C++20 · Linux',
-    one: 'Bursty market events through bounded queues, measured against a p99 latency budget. A work in progress.',
+    id: 'order-book', was: ['event-replay'], home: true,
+    name: 'Limit order book and matching engine', lang: 'C++20', repo: 'lowlat',
+    one: 'Price-time priority for one instrument: add, cancel, modify, best bid and ask, and depth.',
     about: [
-      'At the Commonwealth Bank of Australia I built pipelines over high-frequency exchange data. This is a public, from-scratch take on the latency side of that problem.',
-      'The question: how do fixed and deadline-aware batching change the highest event rate a replay stage can sustain within a p99 target, under bursty input and background CPU contention?'
+      'Each side is an ordered map from price to a queue of orders, with an index from order id straight to its place in the queue. A cancel never has to search the book.',
+      'The panel follows the same matching rules in JavaScript. Each block is one resting order, and the leftmost at each price trades first.'
     ],
-    highlights: [
-      'Sequence numbers, a reference replay and a deterministic digest prove every event is applied once, in order',
-      'Arrivals scheduled independently of the consumer, so the latency numbers are honest',
-      'Reports p50, p95 and p99, throughput, drops and queue depth',
-      'Workloads from synthetic bursts and public ITCH or LOBSTER samples'
+    points: [
+      'Orders at the same price trade in the order they arrived',
+      'Shrinking an order keeps its place in the queue; changing its price sends it to the back',
+      'The same repository has a ring buffer, a vector and an LRU cache, each written from scratch'
     ],
-    stack: ['C++20', 'Linux', 'perf', 'CMake'],
-    links: [],
-    tap: { kind: 'code', title: 'the plan, in one loop', lang: 'cpp', code:
-`// pseudocode for the measurement loop
-for (auto& ev : workload.arrivals()) {      // scheduled, open-loop
-    queue.push(ev, ev.scheduled_at);
-}
-while (auto batch = policy.next(queue)) {   // fixed or deadline-aware
-    for (auto& ev : *batch) {
-        book.apply(ev);                       // checked against a reference
-        latency.record(now() - ev.scheduled_at);
-    }
-}
-report(latency.p50(), latency.p99(), queue.max_depth(), drops);` }
+    demo: 'book',
+    links: [{ label: 'Source', href: 'https://github.com/YashIsACoder/lowlat/tree/main/MatchingEngine' }]
   },
   {
-    id: 'quantsprint', row: 'markets', col: 'tool',
-    name: 'QuantSprint', lang: 'TypeScript', ontap: true,
-    one: 'A Zetamac-style mental arithmetic trainer that tells you which facts are slowing you down.',
+    id: 'karp', was: ['3821-viz', 'dmdp'], home: true,
+    name: 'Pruning Karp’s algorithm', lang: 'C++, TypeScript', repo: 'dmdp',
+    one: 'A test that lets Karp’s algorithm skip parts of a graph and still return the exact answer.',
     about: [
-      'Trading interviews love fast arithmetic, so I built the loop I practise with. Questions advance the moment the answer is right, and every response time is kept.',
-      'The version here is a small taste. The full app runs offline and also ships as a standalone Mac app.'
+      'Karp’s algorithm finds the cycle with the best average weight, one strongly connected component at a time. Many components can’t beat what you already get by leaving them. Our test spots that from rows the algorithm has already filled in, and stops early.',
+      'We proved it never changes an answer, then checked it: 136 graphs with every solver agreeing, and no wrong skips out of 3,037. On graphs built to be hard for Howard’s method it was up to 411 times faster. On real circuits Howard’s method still wins, and the write-up says why.'
     ],
-    highlights: [
-      '30-second, 60-second, 2-minute and 5-minute sprints',
-      'Zetamac default ranges; subtraction and division generated in reverse',
-      'Per-operation accuracy and pace, plus a slowest-facts report',
-      'Device-local history, no account'
+    points: [
+      'Research for COMP3821 with Khoi Nguyen Nguyen, Trung Hieu Nguyen and Ting Bai',
+      'I wrote the C++ library, designed the test and proved its skip condition',
+      'Exact fractions throughout, so solvers are compared for equality and not within a tolerance'
     ],
-    stack: ['TypeScript', 'vinext', 'Mac app build'],
-    links: [],
-    tap: { kind: 'sprint' }
+    homeDemo: 'growth', demo: 'cycle',
+    links: [{ label: 'Read the research', href: 'research/' }, { label: 'Watch the solvers race', href: 'https://yashisacoder.github.io/3821-viz/compare.html' }]
   },
   {
-    id: 'solarroute', row: 'solar', col: 'browser',
-    name: 'Solar race simulator', lang: 'ECM → JS', ontap: true,
-    one: 'Compare solar-car pace, battery use and control stops from Darwin to Adelaide.',
+    id: 'solar', was: ['ecm', 'solarroute', 'solar-ecm-cpp'], home: true,
+    name: 'Solar race simulator', lang: 'C++20, Python', repo: 'ecm',
+    one: 'How fast should a solar car drive? It tests pacing plans against thousands of weather draws.',
     about: [
-      'I built this to make the C++ energy model easier to inspect: pick a car, follow it along the route, and see where the battery goes.',
-      'The fleet replay compares cars under one weather draw. A separate results view shows published checkpoints from the 2025 race.'
+      'Drive too fast and air drag empties the battery; too slow and you run out of daylight. The library models where the energy goes on each stretch of road, then compares pacing plans under the same simulated weather so that luck cancels out.',
+      'It runs 100,000 weather draws for three pacing plans over a 28-leg route in 1.5 seconds on a laptop. It grew out of strategy work at Sunswift Racing. The routes are synthetic.'
     ],
-    highlights: [
-      'Darwin to Adelaide with every control stop',
-      'Recorded checkpoints from the 2025 race',
-      'Fleet comparison: several cars, one shared weather draw',
-      'Battery, solar and demand per leg'
+    points: [
+      'Four energy models, from a fixed cruising speed to gusting wind',
+      'Paired experiments with confidence intervals on the difference between plans',
+      'CMake package and Python bindings built from the same code'
     ],
-    stack: ['JavaScript modules', 'ECM output', 'JSON replays'],
-    links: [{ label: 'Open full screen', href: 'labs/ecm/index.html', primary: true }],
-    tap: { kind: 'iframe', src: 'labs/ecm/index.html', embedSrc: 'labs/ecm/index.html?embed=1', label: 'Solar race simulator' }
+    demo: 'ecm',
+    links: [{ label: 'Replay Darwin to Adelaide', href: 'labs/ecm/index.html' }, { label: 'Source', href: 'https://github.com/YashIsACoder/ecm' }]
   },
   {
-    id: 'ecm', row: 'solar', col: 'cpp',
-    name: 'ECM', lang: 'C++20 · pybind11',
-    one: 'C++20 energy modelling for solar-electric vehicles, with a route-simulation lab adapted from Sunswift strategy work.',
+    id: 'bond-auctions', was: ['stage-bond'],
+    name: 'Learning from bond auctions', lang: 'JavaScript',
+    one: 'A Gaussian process works out how demand moves the price, one simulated tender at a time.',
     about: [
-      'ECM estimates energy for a road segment or a continuous speed trace. The route lab uses those estimates to compare pacing and battery outcomes under the same simulated weather.',
-      'SR7 defaults to the 2025 Cruiser limit of 55 MJ with overnight charging; SR8 is a provisional battery-and-solar scenario. The routes are synthetic.'
+      'Bids fill from the lowest yield up until the offer runs out. Each result becomes one point on the right, and the band shows how unsure the model still is.',
+      'I used the same kind of model on government bond auctions at the Commonwealth Bank. Everything here is simulated, and none of it is the bank’s data.'
     ],
-    highlights: [
-      'Four models: fixed-speed segment, drive cycle with regen limits, mapped motor efficiency, gust-aware',
-      'Paired weather experiments with Wilson and Newcombe intervals, in O(1) space',
-      'CMake targets ECM::ecm, ECM::ecm_cont and ECM::lab',
-      'The same targets in Python: pip install . then import ecm'
-    ],
-    stack: ['C++20', 'CMake', 'ctest', 'pybind11', 'Python'],
-    links: [{ label: 'Source', href: 'https://github.com/YashIsACoder/ecm', primary: true }],
-    tap: { kind: 'code', title: 'include/ecm/lab_statistics.hpp', lang: 'cpp', code:
-`namespace ecm::lab {
-
-struct Interval95 {
-    double estimate;
-    double low;
-    double high;
-};
-
-// Wilson score interval for one binary outcome rate.
-[[nodiscard]] Interval95 wilson95(std::uint64_t successes, std::uint64_t trials);
-
-// Stream matched binary outcomes in O(1) space.
-// Add one pair per common weather draw.
-class PairedOutcomes {
-public:
-    void add(bool comparison, bool reference) noexcept;
-    // Comparison rate minus reference rate. Newcombe's method 10.
-    [[nodiscard]] Interval95 difference95() const;
-
-private:
-    std::array<std::uint64_t, 4> counts_{};
-};
-
-}  // namespace ecm::lab` }
+    points: [], demo: 'bond', links: []
   },
   {
-    id: 'solar-ecm-cpp', row: 'solar', col: 'cpp',
-    name: 'solar-ecm-cpp', lang: 'C++20 · no deps', ontap: true,
-    one: 'The small, readable core: give it a car and a road and it tells you where the energy goes.',
+    id: 'options', was: ['payoff-lab'],
+    name: 'Options payoff simulator', lang: 'TypeScript, React',
+    one: 'Build a book of calls, puts and futures and watch its value and Greeks move.',
     about: [
-      'Work against drag, rolling resistance and gravity, the change in kinetic energy, and the electrical energy needed at the DC bus, plus a separate solar yield estimate. Built from standard longitudinal vehicle equations with synthetic parameters.',
-      'The live panel runs the same equations. At 72 km/h in full sun with no wind it gives 152.3 Wh, the same as the C++ test.'
+      'I wanted to see why a butterfly’s value sharpens as expiry approaches, instead of memorising it. Change the volatility or the time left and the value, the payoff and each Greek move together.',
+      'Built for MATH2991, Data and Algorithms in Trading, which UNSW teaches with Optiver.'
     ],
-    highlights: [
-      'A 36 km worked example, checked by the test suite',
-      'Tests for wind direction, slope, acceleration, regen limits and invalid input',
-      'Installs as a CMake package: find_package(solar_ecm)',
-      'Nothing beyond the standard library'
-    ],
-    stack: ['C++20', 'CMake', 'ctest'],
-    links: [{ label: 'Source', href: 'https://github.com/YashIsACoder', primary: true }],
-    tap: { kind: 'solar' }
+    points: [], figure: 'butterflySpread',
+    caption: 'A 90, 100, 110 call butterfly from six months to expiry, at 20% volatility.',
+    links: [{ label: 'Open the simulator', href: 'labs/payoff/index.html' }]
   },
   {
-    id: '3821-viz', row: 'algo', col: 'browser', ontap: true,
-    name: 'Skipping the work', lang: 'TypeScript · Vite · C++ traces',
-    one: 'Race four exact solvers on deterministic MDPs and watch where each one spends its work. Every frame is replayed from our C++ library.',
-    about: [
-      'The site for our COMP3821 research. It explains the problem from scratch, then lets you race SCC + Karp, our pruning cascade, the hybrid and Howard’s method on ten graphs. The clock counts relaxations, so whoever finishes first did the least work.',
-      'The page never re-implements an algorithm. It replays JSON traces recorded by the dmdp library, refuses a newer trace format instead of drawing it wrong, and the data build fails if any two methods ever disagree on a gain.'
-    ],
-    highlights: [
-      'Dot plot of every method’s work across ten graphs, then a side-by-side race',
-      'Scroll-through story: DMDP as a graph, SCCs, Karp’s table, the cascade, Howard',
-      'Drop in your own dmdp viz output and it races too',
-      'Unit tests plus a render test of every graph in CI'
-    ],
-    stack: ['TypeScript', 'Vite', 'SVG', 'dmdp (C++)'],
-    links: [
-      { label: 'Open the race', href: 'https://yashisacoder.github.io/3821-viz/compare.html', primary: true },
-      { label: 'The explainer', href: 'https://yashisacoder.github.io/3821-viz/' },
-      { label: 'Source', href: 'https://github.com/YashIsACoder/3821-viz' },
-      { label: 'The research', href: 'research/' }
-    ],
-    tap: { kind: 'iframe', src: 'https://yashisacoder.github.io/3821-viz/compare.html', label: 'the race · live' }
+    id: 'mental-arithmetic', was: ['quantsprint'],
+    name: 'Mental arithmetic trainer', lang: 'TypeScript', repo: 'mathblitz',
+    one: 'Timed arithmetic drills that show which sums slow you down.',
+    about: ['Trading firms test fast arithmetic, so I built the drill I practise with. It moves on the moment your answer is right and keeps the time for every question.'],
+    points: [], demo: 'sprint',
+    links: [{ label: 'Source', href: 'https://github.com/YashIsACoder/mathblitz' }]
   },
   {
-    id: 'dmdp', row: 'algo', col: 'cpp',
-    name: 'dmdp', lang: 'C++ · research library',
-    one: 'Our research library for deterministic MDPs: Tarjan SCCs, Karp’s table, the pruning cascade, Howard’s method and exact rational arithmetic.',
-    about: [
-      'Long-run average reward on a deterministic MDP is a best-cycle problem. dmdp solves it exactly, component by component, and records a trace of every relaxation so runs can be compared and replayed.',
-      'I wrote the core: SCC decomposition, Karp’s table and the cascade that stops filling it once the largest one-row rise falls below the best gain reachable after leaving. The repository stays private while the course runs; the visualiser and results are public.'
-    ],
-    highlights: [
-      'Four solvers: SCC + Karp, the cascade, the hybrid, Howard; plus brute force for checking',
-      'Exact fractions throughout, so solvers can be compared for equality, not tolerance',
-      'Graph generators for rising, falling, periodic and Howard-hard families, plus ISCAS circuits',
-      'Seven experiments on 136 graphs with zero disagreements'
-    ],
-    stack: ['C++', 'Make', 'exact rationals', 'Tarjan', 'Karp 1978'],
-    links: [{ label: 'Read the research', href: 'research/', primary: true }, { label: 'See the results', href: 'https://yashisacoder.github.io/3821-viz/results.html' }],
-    tap: { kind: 'code', title: 'the skip test, sketched', lang: 'cpp', code:
-`// a sketch of the cascade, not the library's code
-for (auto& K : sccs_reverse_topo(g)) {
-    Fraction exit = gain_after_leaving(K);  // D(K)
-    if (max_edge(K) <= exit) { skip(K); continue; }
-
-    KarpTable t(K);              // rows Karp builds anyway
-    bool skipped = false;
-    for (int k = 1; k <= K.size() && !skipped; ++k) {
-        t.add_row();
-        skipped = t.largest_row_rise() <= exit;  // δk ≤ D(K)
-    }
-    if (skipped) skip(K);
-    else solve(K, t.cycle_mean());  // λ(K), exact
-}` }
+    id: 'neural-network', was: ['cpp-mlp'],
+    name: 'Neural network from scratch', lang: 'C++17, Eigen', repo: 'cpp-mlp',
+    one: 'Dense layers, activations and backpropagation written by hand, with MNIST as the example.',
+    about: ['I wanted to know what a framework does for you, so I wrote the layers and the gradients myself on top of Eigen matrices.'],
+    points: [], links: [{ label: 'Source', href: 'https://github.com/YashIsACoder/cpp-mlp' }]
   },
   {
-    id: 'cpp-mlp', row: 'algo', col: 'cpp',
-    name: 'cpp-mlp', lang: 'C++17 · Eigen',
-    one: 'A multilayer perceptron from scratch: dense layers, activations and backpropagation, trained on MNIST.',
-    about: [
-      'I wanted to know what a framework does for you, so I did it by hand. Modular dense layers, activation functions and backprop over Eigen matrices, with an MNIST training and evaluation example.'
-    ],
-    highlights: ['Modular layers and activations', 'Backprop written out, not borrowed', 'MNIST training and evaluation example'],
-    stack: ['C++17', 'Eigen', 'CMake'],
-    links: [{ label: 'Source', href: 'https://github.com/YashIsACoder/cpp-mlp', primary: true }],
-    tap: null
-  },
-  {
-    id: 'random-walk-sim', row: 'algo', col: 'cpp',
-    name: 'random-walk-sim', lang: 'C++17 · SFML',
-    one: 'A configurable random walk simulator in 1, 2 or 3 dimensions, with live plots, statistics and CSV export.',
-    about: [
-      'Seeded, reproducible stochastic walks with statistical summaries. The renderer draws the walk as it happens, and every run can be exported for analysis.'
-    ],
-    highlights: ['1D, 2D and 3D walks', 'Reproducible randomness from a seed', 'Statistical summaries and CSV export', 'SFML visualisation'],
-    stack: ['C++17', 'SFML', 'Dear ImGui', 'CMake'],
-    links: [{ label: 'Source', href: 'https://github.com/YashIsACoder/random-walk-sim', primary: true }],
-    tap: null
+    id: 'random-walks', was: ['random-walk-sim'],
+    name: 'Random walk simulator', lang: 'C++17, SFML', repo: 'random-walk-sim',
+    one: 'Seeded walks in one, two or three dimensions, drawn as they run, with CSV export.',
+    about: ['Every run can be reproduced from its seed and exported for analysis.'],
+    points: [], links: [{ label: 'Source', href: 'https://github.com/YashIsACoder/random-walk-sim' }]
   }
 ];

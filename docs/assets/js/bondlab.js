@@ -7,7 +7,7 @@
 // tenders accumulate. Nothing here is fitted to real data: the pattern comes
 // out of the bidding itself.
 
-import { posterior } from './gp.js?v=180a9824';
+import { posterior } from './gp.js?v=eb1ce3ac';
 
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, parent) => {
@@ -124,9 +124,7 @@ export function mountBondLab(root, { onPlay } = {}) {
       }
       for (let c = 1; c <= 6; c++) el('text', { x: L.X(toX(c)), y: L.h - 20, 'text-anchor': 'middle', class: 'bgp__tick' }, grid).textContent = `${c}×`;
       el('text', { x: L.X(0.5), y: L.h - 2, 'text-anchor': 'middle', class: 'bgp__axis' }, grid).textContent = 'Bid to cover';
-      const narrow = L.w < 520;
-      el('text', { x: narrow ? L.pad.l + 4 : L.w - L.pad.r, y: L.Y(0) - 7, 'text-anchor': narrow ? 'start' : 'end', class: 'bgp__axis' }, grid).textContent = 'market yield';
-      el('text', { x: 0, y: 12, class: 'bgp__axis' }, grid).textContent = 'Average yield against the market yield, bp';
+      el('text', { x: 0, y: 12, class: 'bgp__axis' }, grid).textContent = 'Average yield above or below market, bp';
       const band = el('path', { class: 'gp__band' }, svg);
       const mean = el('path', { class: 'gp__mean' }, svg);
       const dots = el('g', {}, svg);
