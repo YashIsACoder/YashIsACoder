@@ -174,7 +174,7 @@ html, body { overflow-x: clip; }
 .hero :focus-visible { outline-color: #fff; }
 .intro { padding-top: 40px; }
 .intro h1 { width: fit-content; color: inherit; max-width: 16.5em; margin: 0; font-size: clamp(34px, 5vw, 64px); line-height: 1.03; font-weight: 620; letter-spacing: -.032em; }
-.intro p { max-width: 39em; margin: 24px 0 0; font-size: 18px; line-height: 1.55; }
+.intro p { max-width: 35em; margin: 24px 0 0; font-size: 18px; line-height: 1.55; }
 .intro .intro__links { display: flex; flex-wrap: wrap; gap: 10px; width: fit-content; }
 .intro__links a { padding: 9px 18px; border-radius: 99px; background: #fff; color: #12307F; font-size: 16.5px; font-weight: 580; line-height: 1.5; text-decoration: none; transition: background .2s, color .2s, transform .35s var(--spring); }
 .intro__links a:hover { background: var(--spot); color: #10131C; transform: translateY(-2px); }
@@ -183,6 +183,13 @@ html, body { overflow-x: clip; }
 .hero__foot span { display: flex; flex: none; gap: 10px; }
 .hero__foot button { padding: 8px 16px; border: 1px solid rgba(255, 255, 255, .55); border-radius: 99px; background: #1C45BF; color: #fff; font: 540 16px/1.5 var(--font); cursor: pointer; }
 .hero__foot button:hover { background: #fff; color: #12307F; }
+
+/* no room beside the words: the curves get a strip below them */
+@media (max-width: 1040px) {
+  .hero { min-height: 0; }
+  .hero__art { inset: auto 0 60px; height: 310px; -webkit-mask-image: linear-gradient(transparent, #000 70px); mask-image: linear-gradient(transparent, #000 70px); }
+  .hero__foot { padding-top: 290px; }
+}
 
 .block { padding-top: 112px; }
 main > .block:first-child { padding-top: 72px; }
@@ -759,7 +766,7 @@ body[data-kind="post"] .only-review, body[data-kind="review"] .only-post { displ
   .block { padding-top: 80px; }
   main > .block:first-child { padding-top: 52px; }
   .hero { min-height: 0; }
-  .hero__art { inset: auto 0 120px; height: 310px; -webkit-mask-image: linear-gradient(transparent, #000 70px); mask-image: linear-gradient(transparent, #000 70px); }
+  .hero__art { bottom: 120px; }
   .intro__links a { padding-inline: 14px; }
   .intro .intro__links { gap: 8px; }
   .hero__foot { flex-direction: column; align-items: flex-start; padding-top: 290px; padding-bottom: 22px; }
