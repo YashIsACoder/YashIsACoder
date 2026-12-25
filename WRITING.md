@@ -74,6 +74,6 @@ docs/                  the site GitHub Pages serves
 
 Palette: [Catppuccin](https://catppuccin.com) (MIT).
 
-## A drawing for a post
+## Covers
 
-The homepage and the Writing page show a drawing beside a post if it has one. They live in `scripts/figures.mjs`, one function per post, listed by the post's slug. A post without one still looks right: it shows `card_math` if you set it, or just the title and summary.
+Every post has a cover on the homepage and the Writing page. A new post gets a colour and its title on its own. To give one a drawing, add a function to `scripts/figures.mjs` and list it in `COVERS` under the post's slug.

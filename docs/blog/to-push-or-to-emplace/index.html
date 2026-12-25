@@ -27,10 +27,11 @@
   <link rel="preload" href="../../assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/fonts/newsreader-latin-text-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/katex/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/site.css?v=eb1ce3ac">
-  <script type="module" src="../../assets/js/site.js?v=eb1ce3ac"></script>
-  <script type="module" src="../../assets/js/posts.js?v=eb1ce3ac"></script>
-  <script type="module" src="../../assets/js/tables.js?v=eb1ce3ac"></script>
+  <link rel="stylesheet" href="../../assets/css/site.css?v=2394812b">
+  <script type="module" src="../../assets/js/site.js?v=2394812b"></script>
+  <script type="module" src="../../assets/js/posts.js?v=2394812b"></script>
+  <script type="module" src="../../assets/js/tables.js?v=2394812b"></script>
+  <script type="module" src="../../assets/js/covers.js?v=2394812b"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -51,6 +52,7 @@
       <nav class="toc" aria-label="On this page"><span class="toc__label">On this page</span><a href="#motivation">Motivation</a><a href="#what-are-we-actually-pushing-back">What are we actually pushing back?</a><a href="#construction-destruction-and-all-that-fun-stuff">Construction, destruction and all that fun stuff</a><a href="#how-does-it-actually-do-this">How does it actually do this?</a><a href="#is-emplace-back-strictly-better">Is emplace_back strictly better?</a><a href="#what-about-time-complexity">What about time complexity?</a><a href="#so-which-one-should-i-use">So which one should I use?</a><a href="#references">References</a></nav>
       <div class="readbar" aria-hidden="true"><span></span></div>
       <article class="post">
+        <div class="post__cover" style="--field:#DDE6FA;--on:#101C46"><svg class="art art--low" data-art="blocks" viewBox="0 0 600 500" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path fill="#BBCBF3" d="M454.5,180 l64.1,-37 l64.1,37 l-64.1,37 z"/><path fill="#BBCBF3" d="M385.4,220 l64.1,-37 l64.1,37 l-64.1,37 z"/><path fill="#BBCBF3" d="M316.3,260 l64.1,-37 l64.1,37 l-64.1,37 z"/><g class="drop"><g transform="translate(0 -150)"><path fill="#FFA28A" d="M316.3,186 l64.1,-37 l64.1,37 l-64.1,37 z"/><path fill="#FF7D5C" d="M316.3,186 l64.1,37 v74 l-64.1,-37 z"/><path fill="#DE5836" d="M380.4,223 l64.1,-37 v74 l-64.1,37 z"/></g></g><path fill="#4A70E0" d="M247.3,226 l64.1,-37 l64.1,37 l-64.1,37 z"/><path fill="#1C45BF" d="M247.3,226 l64.1,37 v74 l-64.1,-37 z"/><path fill="#143594" d="M311.3,263 l64.1,-37 v74 l-64.1,37 z"/><path fill="#4A70E0" d="M178.2,266 l64.1,-37 l64.1,37 l-64.1,37 z"/><path fill="#1C45BF" d="M178.2,266 l64.1,37 v74 l-64.1,-37 z"/><path fill="#143594" d="M242.3,303 l64.1,-37 v74 l-64.1,37 z"/><path fill="#4A70E0" d="M109.1,306 l64.1,-37 l64.1,37 l-64.1,37 z"/><path fill="#1C45BF" d="M109.1,306 l64.1,37 v74 l-64.1,-37 z"/><path fill="#143594" d="M173.2,343 l64.1,-37 v74 l-64.1,37 z"/><path fill="#4A70E0" d="M40,346 l64.1,-37 l64.1,37 l-64.1,37 z"/><path fill="#1C45BF" d="M40,346 l64.1,37 v74 l-64.1,-37 z"/><path fill="#143594" d="M104.1,383 l64.1,-37 v74 l-64.1,37 z"/></svg></div>
         <header class="post__head">
           <p class="post__kicker"><a href="../../blog/">Writing</a><time datetime="2026-11-30">30 Nov 2026</time><span>6 min read</span></p>
           <h1>To Push or to Emplace</h1>

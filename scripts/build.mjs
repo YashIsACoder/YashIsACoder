@@ -21,7 +21,7 @@ import katex from 'katex';
 import { createRenderer, frontMatter, esc, slugify, readTime } from '../docs/assets/js/md.js';
 import { ogPNG } from './og.mjs';
 import { PROJECTS } from '../docs/assets/js/projects.js';
-import { figureFor, butterflySpread } from './figures.mjs';
+import { coverFor, butterflySpread } from './figures.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = path.join(ROOT, 'docs');
@@ -82,7 +82,7 @@ function load(dir, kind) {
 // ------------------------------------------------------------ page shell
 const themeScript = `<script>(function(){var t=null;try{t=localStorage.getItem('yash-theme')}catch(e){}var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';try{if(localStorage.getItem('yash-owner')==='1')document.documentElement.classList.add('is-owner')}catch(e){}})()</script>`;
 
-export function shell({ title, description, base, url, active, body, scripts = ['posts.js', 'tables.js'], noindex = false, bodyAttrs = '', mainClass = '', image = '', type = 'website', jsonld = null, serif = false }) {
+export function shell({ title, description, base, url, active, body, scripts = ['posts.js', 'tables.js', 'covers.js'], noindex = false, bodyAttrs = '', mainClass = '', image = '', type = 'website', jsonld = null, serif = false }) {
   const nav = [['blog', 'Writing', `${base}blog/`], ['projects', 'Projects', `${base}projects/`], ['research', 'Research', `${base}research/`], ['work', 'Work', `${base}#work`], ['courses', 'Courses', `${base}courses/`], ['cv', 'CV', `${base}cv.pdf`]];
   return `<!doctype html>
 <html lang="en" data-theme="light">
@@ -145,34 +145,37 @@ function meter(n) {
   return `<span class="meter" role="img" aria-label="${v} out of 10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < v ? 'on' : ''}"></i>`).join('')}</span> <span class="muted">${v}/10</span>`;
 }
 
-// a post as it appears on the homepage: the newest one leads, with its drawing
+// a post's cover: its colour, its drawing if it has one, and its title
 function card(p, base, lead) {
-  const fig = figureFor(p.slug);
-  const math = !fig && p.card_math ? `<span class="entry__math">${inlineTex(p.card_math)}</span>` : '';
-  return `<a class="entry${lead ? ' entry--lead' : ''}${fig || math ? '' : ' entry--plain'}" data-post="${esc(p.source)}" href="${base}blog/${p.slug}/">${fig || math ? `<span class="entry__fig">${fig || math}</span>` : ''}<span class="entry__text"><span class="entry__title">${esc(p.title)}</span>${p.summary ? `<span class="entry__dek">${esc(p.summary)}</span>` : ''}<span class="entry__meta">${nice(p.date)}, ${readTime(p.words)}</span></span></a>`;
+  const c = coverFor(p.slug);
+  return `<a class="cover${lead ? ' cover--lead' : ''}${c.art ? '' : ' cover--plain'}" style="${c.style}" data-post="${esc(p.source)}" href="${base}blog/${p.slug}/"><span class="cover__text"><span class="cover__title">${esc(p.title)}</span>${p.summary ? `<span class="cover__dek">${esc(p.summary)}</span>` : ''}${!c.art && p.card_math ? `<span class="cover__math">${inlineTex(p.card_math)}</span>` : ''}<span class="cover__meta">${nice(p.date)}, ${readTime(p.words)}</span></span>${c.art ? `<span class="cover__art">${c.art}</span>` : ''}</a>`;
+}
+// a project on the homepage: a drawing, its name and one sentence
+function tile(p, base) {
+  const c = coverFor(p.id);
+  return `<a class="tile" href="${base}projects/#${p.id}"><span class="tile__art" style="${c.style}">${c.art}</span><span class="tile__name">${esc(p.name)}</span><span class="tile__one">${esc(p.one)}</span><span class="tile__lang">${esc(p.lang)}</span></a>`;
 }
 
 const link = (l, base) => `<a href="${/^https?:/.test(l.href) ? esc(l.href) : base + esc(l.href)}"${/^https?:/.test(l.href) ? ' rel="noopener"' : ''}>${esc(l.label)}</a>`;
 const DRAWINGS = { butterflySpread };
 
 // one project: the words on the left, the working thing on the right
-function project(p, base, home) {
-  const demo = (home && p.homeDemo) || p.demo;
+function project(p, base) {
+  const demo = p.demo;
   const show = demo ? `<div class="demo demo--${demo}" data-demo="${demo}"><noscript><p class="demo__note">This figure needs JavaScript.</p></noscript></div>`
     : p.figure ? `<figure class="demo">${DRAWINGS[p.figure]()}<figcaption class="demo__note">${esc(p.caption || '')}</figcaption></figure>` : '';
-  const H = home ? 'h3' : 'h2';
   const links = p.links.map((l) => link(l, base)).join('');
-  return `<article class="project${show ? '' : ' project--plain'}"${home ? '' : ` id="${p.id}"`}>
-  <div class="project__text">
-    <${H}>${home ? `<a href="${base}projects/#${p.id}">${esc(p.name)}</a>` : esc(p.name)}</${H}>
+  return `<article class="project${show ? '' : ' project--plain'}" id="${p.id}">
+  <header class="project__head">
+    <h2>${esc(p.name)}</h2>
     <p class="project__one">${esc(p.one)}</p>
-    ${home ? `<p>${esc(p.about.at(-1))}</p>` : p.about.map((t) => `<p>${esc(t)}</p>`).join('\n    ')}
-    ${!home && p.points.length ? `<ul>${p.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-    <p class="project__meta">${esc(p.lang)}${p.repo ? `, <span class="mono">${esc(p.repo)}</span>` : ''}</p>
-    ${p.note ? `<p class="project__meta">${esc(p.note)}</p>` : ''}
-    ${links ? `<p class="links">${links}</p>` : ''}
+    <p class="project__meta"><span>${esc(p.lang)}${p.repo ? `, <span class="mono">${esc(p.repo)}</span>` : ''}</span>${links}${p.note ? `<span>${esc(p.note)}</span>` : ''}</p>
+  </header>
+  ${show && `<div class="project__try">${show}</div>`}
+  <div class="project__text">
+    <div>${p.about.map((t) => `<p>${esc(t)}</p>`).join('\n    ')}</div>
+    ${p.points.length ? `<ul>${p.points.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
   </div>
-  ${show}
 </article>`;
 }
 
@@ -180,11 +183,11 @@ function projectsPage() {
   const base = '../';
   const body = `    <section class="page">
       <h1 class="page__h">Projects</h1>
-      <p class="page__lede">Mostly C++, with something to try beside each one where I could manage it.</p>
+      <p class="page__lede">Mostly C++. Nearly all of them have something you can try here.</p>
       <div class="projects projects--all">
-${PROJECTS.filter((p) => p.demo || p.figure).map((p) => project(p, base, false)).join('\n')}
+${PROJECTS.filter((p) => p.demo || p.figure).map((p) => project(p, base)).join('\n')}
 <div class="projects__pair">
-${PROJECTS.filter((p) => !p.demo && !p.figure).map((p) => project(p, base, false)).join('\n')}
+${PROJECTS.filter((p) => !p.demo && !p.figure).map((p) => project(p, base)).join('\n')}
 </div>
       </div>
     </section>`;
@@ -237,6 +240,7 @@ function postPage(p, older, newer, section) {
       ${toc}
       <div class="readbar" aria-hidden="true"><span></span></div>
       <article class="post">
+        ${isReview || !coverFor(p.slug).art ? '' : `<div class="post__cover" style="${coverFor(p.slug).style}">${coverFor(p.slug).art}</div>`}
         <header class="post__head">
           <p class="post__kicker"><a href="${base}${section}/">${sectionName}</a>${isReview ? `<span>${esc(p.course)}</span>` : ''}<time datetime="${p.date}">${nice(p.date)}</time><span>${readTime(p.words)}</span></p>
           <h1>${esc(p.title)}</h1>
@@ -273,7 +277,7 @@ function blogIndex(posts) {
       <p class="page__lede">Notes on what I’m building and learning: C++, algorithms, statistics, markets and solar cars. New posts also go out by <a href="${base}feed.xml">RSS</a>.</p>
       <p class="btn-row" data-owner style="margin-top:22px"><a class="btn btn--primary" href="${base}write/">Write a post</a><a class="btn" href="${base}write/?kind=review">Write a course review</a></p>
       <div class="filters" role="group" aria-label="Filter by tag" data-filters><button type="button" data-filter="all" aria-pressed="true">All</button>${tags.map((t) => `<button type="button" data-filter="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>
-      <ul class="postlist postlist--writing">${posts.map((p, i) => `${i > 0 && p.date.slice(0, 4) !== posts[i - 1].date.slice(0, 4) ? `<li class="postlist__year" aria-hidden="true">${p.date.slice(0, 4)}</li>` : ''}<li class="${i === 0 ? 'is-lead' : ''}${figureFor(p.slug) ? ' has-fig' : ''}" data-tags="${esc(p.tags.join(' '))}" data-post="${esc(p.source)}"><a href="${p.slug}/">${figureFor(p.slug) ? `<span class="f">${figureFor(p.slug)}</span>` : ''}<span class="t">${esc(p.title)}</span>${p.summary ? `<span class="s">${esc(p.summary)}</span>` : ''}<span class="d">${nice(p.date)}, ${readTime(p.words)}</span>${p.tags.length ? `<span class="g">${p.tags.map(esc).join(', ')}</span>` : ''}</a>${ownerActions(p, base)}</li>`).join('')}</ul>
+      <ul class="covers">${posts.map((p, i) => `<li class="${i === 0 ? 'is-lead' : ''}" data-tags="${esc(p.tags.join(' '))}" data-post="${esc(p.source)}">${card(p, base, i === 0)}${ownerActions(p, base)}</li>`).join('')}</ul>
     </section>`;
   const image = og('writing', { kicker: 'Writing', title: 'Notes on C++, algorithms, statistics, markets and solar cars', meta: `${posts.length} post${posts.length === 1 ? '' : 's'}` });
   return shell({ title: 'Writing: Yashwanth Madan', description: 'Notes on C++, algorithms, statistics, markets and solar cars.', base, url: `${SITE}blog/`, active: 'blog', body, image, jsonld: { '@type': 'Blog', name: 'Yashwanth Madan: writing', url: `${SITE}blog/`, author: PERSON } });
@@ -407,7 +411,7 @@ function main() {
   const homeTags = shareTags({ title: AUTHOR, description: homeDesc, url: SITE, image: homeImage, jsonld: { ...PERSON, description: homeDesc, affiliation: { '@type': 'CollegeOrUniversity', name: 'UNSW Sydney' }, knowsAbout: ['C++', 'Python', 'Gaussian processes', 'Algorithms', 'Statistics', 'Time series', 'Machine learning'] } });
   home = home.replace(/\n  <!-- share:start -->[\s\S]*?<!-- share:end -->/, '').replace(/(\n  <link rel="canonical"[^>]*>)/, `$1\n  <!-- share:start -->\n  ${homeTags}\n  <!-- share:end -->`);
   home = home.replace(/<!-- blog:start -->[\s\S]*?<!-- blog:end -->/, () => `<!-- blog:start -->\n${posts.slice(0, 5).map((p, i) => card(p, '', i === 0)).join('\n')}\n<!-- blog:end -->`);
-  home = home.replace(/<!-- projects:start -->[\s\S]*?<!-- projects:end -->/, () => `<!-- projects:start -->\n${PROJECTS.filter((p) => p.home).map((p) => project(p, '', true)).join('\n')}\n<!-- projects:end -->`);
+  home = home.replace(/<!-- projects:start -->[\s\S]*?<!-- projects:end -->/, () => `<!-- projects:start -->\n${PROJECTS.filter((p) => p.home).map((p) => tile(p, '')).join('\n')}\n<!-- projects:end -->`);
   // where old links to projects on the homepage should land now
   const moved = Object.fromEntries(PROJECTS.flatMap((p) => [p.id, ...(p.was || [])].map((k) => [k, p.id])));
   Object.assign(moved, { 'stage-cycle': 'karp', 'stage-ecm': 'solar' });

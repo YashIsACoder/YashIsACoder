@@ -9,7 +9,7 @@ const DEMOS = {
         <button type="button" data-tail-mode="reserve" aria-pressed="false">Space reserved up front</button></div></div>
       <div class="tail" data-tail></div>
       <p class="demo__note" data-tail-read aria-live="polite"></p>`,
-    load: async (el) => (await import('./tail.js?v=eb1ce3ac')).mountTail(el)
+    load: async (el) => (await import('./tail.js?v=2394812b')).mountTail(el)
   },
   book: {
     html: `<div class="book"><div class="book__ladder" data-book-ladder></div>
@@ -24,23 +24,14 @@ const DEMOS = {
           <ol class="book__tape" data-book-tape></ol>
         </div></div>
       <p class="demo__note" data-book-read aria-live="polite"></p>`,
-    load: async (el) => (await import('./book.js?v=eb1ce3ac')).mountBook(el)
-  },
-  growth: {
-    html: `<ul class="rlegend" aria-hidden="true">
-        <li class="rlegend--howard"><svg width="30" height="10"><line x1="2" y1="5" x2="28" y2="5"/></svg>Howard’s method</li>
-        <li class="rlegend--hybrid"><svg width="30" height="10"><line x1="2" y1="5" x2="28" y2="5"/></svg>Hybrid</li>
-        <li class="rlegend--cascade"><svg width="30" height="10"><line x1="2" y1="5" x2="28" y2="5"/></svg>Ours</li></ul>
-      <div class="rchart-box" data-rchart role="img" aria-label="Running time against graph size on a log scale. At 1024 states Howard’s method takes 350 seconds, the hybrid 3.5 seconds and ours 0.85 seconds."></div>
-      <p class="demo__note">Running time on graphs built to be hard for Howard’s method, on a log scale. Best of three runs on an Apple M2.</p>`,
-    load: async (el) => { (await import('./research.js?v=eb1ce3ac')).mountCharts(el); return null; }
+    load: async (el) => (await import('./book.js?v=2394812b')).mountBook(el)
   },
   cycle: {
     html: `<div class="cyc" data-cycle></div>
       <div class="demo__foot"><p class="demo__note">Find the loop whose arrows have the highest average weight. Click a node, then follow the arrows back to where you started. <span class="sr-only" data-cycle-status aria-live="polite"></span></p>
       <span class="btn-row"><button class="btn" type="button" data-cycle-best>Show the best loop</button><button class="btn" type="button" data-cycle-new>New graph</button></span></div>`,
     load: async (el) => {
-      const m = (await import('./cycle.js?v=eb1ce3ac')).mountCycle(el.querySelector('[data-cycle]'), { status: el.querySelector('[data-cycle-status]') });
+      const m = (await import('./cycle.js?v=2394812b')).mountCycle(el.querySelector('[data-cycle]'), { status: el.querySelector('[data-cycle-status]') });
       el.querySelector('[data-cycle-best]').addEventListener('click', () => m.reveal());
       el.querySelector('[data-cycle-new]').addEventListener('click', () => m.newGraph());
       return m;
@@ -51,7 +42,7 @@ const DEMOS = {
       <div class="demo__foot"><p class="demo__note"><span data-ecm-read aria-live="polite"></span></p>
       <span class="demo__controls"><label class="rng">Speed <output data-ecm-speed-out>85 km/h</output><input type="range" min="50" max="120" step="5" value="85" data-ecm-speed></label>
       <label class="rng">Sky <output data-ecm-sky-out>clear</output><input type="range" min="0" max="100" step="10" value="100" data-ecm-sky></label></span></div>`,
-    load: async (el) => (await import('./ecmlab.js?v=eb1ce3ac')).mountEcmLab(el)
+    load: async (el) => (await import('./ecmlab.js?v=2394812b')).mountEcmLab(el)
   },
   bond: {
     html: `<div class="bond"><div><p class="demo__h">One tender</p><div class="bond__plot" data-book></div><p class="bond__note" data-book-note></p></div>
@@ -59,7 +50,7 @@ const DEMOS = {
       <div class="demo__foot"><p class="demo__note"><b data-bond-read aria-live="polite"></b> Click the chart to add a tender of your own.</p>
       <span class="btn-row"><button class="btn" type="button" data-bond-next>Run a tender</button><button class="btn" type="button" data-bond-reset>Start again</button></span></div>`,
     load: async (el) => {
-      const m = (await import('./bondlab.js?v=eb1ce3ac')).mountBondLab(el);
+      const m = (await import('./bondlab.js?v=2394812b')).mountBondLab(el);
       el.querySelector('[data-bond-next]').addEventListener('click', () => m.next());
       el.querySelector('[data-bond-reset]').addEventListener('click', () => m.reset());
       return m;
@@ -67,7 +58,7 @@ const DEMOS = {
   },
   sprint: {
     html: '<div class="sprint" data-sprint></div><p class="demo__note sprint__best" data-best></p>',
-    load: async (el) => { (await import('./sprint.js?v=eb1ce3ac')).mountSprint(el.querySelector('[data-sprint]'), el.querySelector('[data-best]')); return null; }
+    load: async (el) => { (await import('./sprint.js?v=2394812b')).mountSprint(el.querySelector('[data-sprint]'), el.querySelector('[data-best]')); return null; }
   }
 };
 
@@ -87,10 +78,3 @@ function mount(el) {
   start.observe(el);
 }
 document.querySelectorAll('[data-demo]').forEach(mount);
-
-// Old links: the homepage used to hold every project (#p/ecm, #stage-bond).
-const old = location.hash.match(/^#(?:p\/|)([\w-]+)$/);
-if (old && document.body.dataset.old) {
-  const to = JSON.parse(document.body.dataset.old)[old[1]];
-  if (to) location.replace(`projects/#${to}`);
-}

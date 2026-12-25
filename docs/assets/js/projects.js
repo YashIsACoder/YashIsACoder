@@ -3,18 +3,18 @@
 //
 //   home: true        show it on the homepage as well
 //   demo              what runs beside it (demos.js), on the Projects page
-//   homeDemo          a different one for the homepage
-//   figure            a drawing made at build time instead (scripts/figures.mjs)
+//   figure            a drawing made at build time instead (scripts/figures.mjs,
+//                     which also has the homepage's covers)
 //   was               ids it used to have, so old links still land
 
 export const PROJECTS = [
   {
     id: 'hash-map', was: ['kairos'], home: true,
     name: 'A hash map without the resize pause', lang: 'C++20', repo: 'KAIROS',
-    one: 'It moves at most three entries per insert, instead of stopping to rehash the whole table at once.',
+    one: 'Growing the table is spread over many inserts, so the slowest one waits 215 µs instead of 742.',
     about: [
-      'When a hash table fills up it normally rehashes everything at once, and whoever made that insert waits. KAIROS spreads the work over the inserts that follow and keeps every entry at a stable address while it happens.',
-      'In 16 matched runs of 100,000 string inserts, its slowest insert had a median of 215 µs, against 742 µs for libc++, 972 µs for Abseil and 1,400 µs for Boost. The cost is the ordinary case: its p99.9 was the highest of the four, at 1.94 µs. If you know the final size, calling reserve gets rid of most of the difference.'
+      'When a hash table fills up it normally rehashes everything at once, and whoever made that insert waits. KAIROS moves at most three entries per insert instead, and every entry keeps a stable address while it happens.',
+      'In 16 matched runs of 100,000 string inserts, its slowest insert had a median of 215 µs, against 742 µs for libc++, 972 µs for Abseil and 1,400 µs for Boost. The cost is the ordinary case: its p99.9 was the highest of the four, at 1.94 µs. If you know the final size, calling reserve gets rid of most of the difference.'
     ],
     points: [
       'Tested against a reference map with random operations, and with allocation failures injected',
@@ -27,9 +27,9 @@ export const PROJECTS = [
   {
     id: 'order-book', was: ['event-replay'], home: true,
     name: 'Limit order book and matching engine', lang: 'C++20', repo: 'lowlat',
-    one: 'Price-time priority for one instrument: add, cancel, modify, best bid and ask, and depth.',
+    one: 'Matches buyers with sellers by best price, then by who came first. You can send it orders.',
     about: [
-      'Each side is an ordered map from price to a queue of orders, with an index from order id straight to its place in the queue. A cancel never has to search the book.',
+      'It handles one instrument, with add, cancel and modify. Each side is an ordered map from price to a queue of orders, with an index from order id straight to its place in the queue. A cancel never has to search the book.',
       'The panel follows the same matching rules in JavaScript. Each block is one resting order, and the leftmost at each price trades first.'
     ],
     points: [
@@ -53,7 +53,7 @@ export const PROJECTS = [
       'I wrote the C++ library, designed the test and proved its skip condition',
       'Exact fractions throughout, so solvers are compared for equality and not within a tolerance'
     ],
-    homeDemo: 'growth', demo: 'cycle',
+    demo: 'cycle',
     links: [{ label: 'Read the research', href: 'research/' }, { label: 'Watch the solvers race', href: 'https://yashisacoder.github.io/3821-viz/compare.html' }]
   },
   {
