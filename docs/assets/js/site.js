@@ -54,7 +54,7 @@ export function toast(text) {
 // link), / when not typing, or the Search button in the header.
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 document.querySelectorAll('[data-cmdk] kbd').forEach((k) => { k.textContent = isMac ? '⌘K' : 'Ctrl K'; });
-const openJump = () => import('./palette.js?v=9a24ac16').then((m) => m.open());
+const openJump = () => import('./palette.js?v=a7916959').then((m) => m.open());
 document.addEventListener('click', (e) => { if (e.target.closest('[data-cmdk]')) { e.preventDefault(); openJump(); } });
 document.addEventListener('keydown', (e) => {
   const typing = e.target.closest?.('input, textarea, select, [contenteditable], .cm-editor');

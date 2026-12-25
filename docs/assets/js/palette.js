@@ -3,7 +3,7 @@
 // email address, change the theme). Loaded the first time it's opened; the
 // list comes from assets/data/search.json, written by the build.
 
-import { mailto, toast } from './site.js?v=9a24ac16';
+import { mailto, toast } from './site.js?v=a7916959';
 
 const ROOT = new URL('../../', import.meta.url);           // the site root, from assets/js/
 const EMAIL = decodeURIComponent(mailto().replace('mailto:', ''));

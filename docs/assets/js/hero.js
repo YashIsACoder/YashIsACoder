@@ -4,7 +4,7 @@
 // units of its height with up positive.
 
 const GRID = 64, CURVES = 44, LENGTH = 0.17, SPREAD = 0.27, NOISE = 0.006;
-const START = [[0.03, 0.17], [0.2, 0.27], [0.44, 0.2], [0.67, 0.36]];
+const START = [[0.03, 0.17], [0.2, 0.27], [0.44, 0.2], [0.67, 0.33]];
 const MAX_POINTS = 14;
 
 const xs = Array.from({ length: GRID }, (_, i) => -0.02 + (1.04 * i) / (GRID - 1));

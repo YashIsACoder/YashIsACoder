@@ -185,10 +185,10 @@ html, body { overflow-x: clip; }
 .hero__foot button:hover { background: #fff; color: #12307F; }
 
 /* no room beside the words: the curves get a strip below them */
-@media (max-width: 1040px) {
+@media (max-width: 920px) {
   .hero { min-height: 0; }
   .hero__art { inset: auto 0 60px; height: 310px; -webkit-mask-image: linear-gradient(transparent, #000 70px); mask-image: linear-gradient(transparent, #000 70px); }
-  .hero__foot { padding-top: 290px; }
+  .hero__foot { padding-top: 250px; }
 }
 
 .block { padding-top: 112px; }
