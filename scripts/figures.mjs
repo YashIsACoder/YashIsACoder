@@ -156,7 +156,17 @@ export function butterflySpread() {
 }
 
 const night = [C.night, C.white], blue = [C.blue, C.white], pale = [C.pale, C.night];
+// a key that finds its slot taken, and the next, and the next
+function probes() {
+  const n = 9, w = 60, x = (i) => 34 + i * 64, y = 250, full = [1, 1, 0, 1, 1, 1, 0, 1, 0];
+  const cells = full.map((on, i) => `<rect x="${x(i)}" y="${y}" width="${w}" height="${w}" rx="8" fill="${on ? '#5478E2' : 'none'}" stroke="${on ? '#5478E2' : C.mid}" stroke-width="3"/>`).join('');
+  const hop = (i) => `M${x(i) + 30} ${y - 12} C${x(i) + 34} ${y - 62} ${x(i + 1) + 26} ${y - 62} ${x(i + 1) + 30} ${y - 12}`;
+  return svg(640, 420, '', cells + `<path d="M${x(3) + 30} 78V${y - 34}" stroke="${C.coral}" stroke-width="6" stroke-linecap="round" fill="none"/><rect x="${x(3)}" y="36" width="${w}" height="${w}" rx="8" fill="${C.coral}"/>`
+    + [3, 4, 5].map((i) => `<path d="${hop(i)}" stroke="${C.coral}" stroke-width="6" stroke-linecap="round" fill="none"/>`).join('') + `<rect x="${x(6)}" y="${y}" width="${w}" height="${w}" rx="8" fill="${C.coral}"/>`, 'art art--low', '', 'probes');
+}
+
 const COVERS = {
+  'whats-inside-a-hash-map': [night, probes],
   'fast-fourier-transform-for-algorithms': [night, squares],
   'to-push-or-to-emplace': [pale, blocks],
   'dilworths-theorem': [blue, runs],
