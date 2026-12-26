@@ -21,8 +21,9 @@ document.addEventListener('click', (e) => {
 systemDark.addEventListener('change', () => { if (stored() === 'auto') apply('auto'); });
 apply(stored());
 
-// The owner's own devices: set by /write/ once a token there can push.
-try { if (localStorage.getItem('yash-owner') === '1') root.classList.add('is-owner'); } catch { /* private mode */ }
+// The owner's own devices: set by /write/ once a token there can push, and
+// only while that token is still saved.
+try { if (localStorage.getItem('yash-owner') === '1' && localStorage.getItem('yash-write-token')) root.classList.add('is-owner'); } catch { /* private mode */ }
 
 // Posts the owner deleted in the last 20 minutes: hidden on this device
 // straight away, while the site rebuilds (see markGone in github.js).
@@ -65,7 +66,7 @@ export function toast(text) {
 // link), / when not typing, or the Search button in the header.
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 document.querySelectorAll('[data-cmdk] kbd').forEach((k) => { k.textContent = isMac ? '⌘K' : 'Ctrl K'; });
-const openJump = () => import('./palette.js?v=3ee7b1c9').then((m) => m.open());
+const openJump = () => import('./palette.js?v=1220cb0e').then((m) => m.open());
 document.addEventListener('click', (e) => { if (e.target.closest('[data-cmdk]')) { e.preventDefault(); openJump(); } });
 document.addEventListener('keydown', (e) => {
   const typing = e.target.closest?.('input, textarea, select, [contenteditable], .cm-editor');

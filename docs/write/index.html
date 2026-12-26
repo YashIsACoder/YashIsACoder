@@ -12,15 +12,15 @@
   
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/rss+xml" title="Yashwanth Madan: writing" href="../feed.xml">
-  <script>(function(){var t=null;try{t=localStorage.getItem('yash-theme')}catch(e){}var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';try{if(localStorage.getItem('yash-owner')==='1')document.documentElement.classList.add('is-owner')}catch(e){}})()</script>
+  <script>(function(){var t=null;try{t=localStorage.getItem('yash-theme')}catch(e){}var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';try{if(localStorage.getItem('yash-owner')==='1'&&localStorage.getItem('yash-write-token'))document.documentElement.classList.add('is-owner')}catch(e){}})()</script>
   <script>addEventListener('pagereveal',function(e){if(!e.viewTransition)return;try{var k=sessionStorage.getItem('yash-morph'),p=k&&document.querySelector('[data-morph="'+k+'"]');if(p){p.style.viewTransitionName='picture';e.viewTransition.finished.then(function(){p.style.viewTransitionName=''})}}catch(x){}})</script>
   <script type="speculationrules">{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/YashIsACoder/*"},{"not":{"href_matches":["/YashIsACoder/write/*","/*.pdf","/*.xml"]}}]},"eagerness":"moderate"}]}</script>
   <link rel="preload" href="../assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
   
   <link rel="stylesheet" href="../assets/katex/katex.min.css">
-  <link rel="stylesheet" href="../assets/css/site.css?v=3ee7b1c9">
-  <script type="module" src="../assets/js/site.js?v=3ee7b1c9"></script>
-  <script type="module" src="../assets/js/write.js?v=3ee7b1c9"></script>
+  <link rel="stylesheet" href="../assets/css/site.css?v=1220cb0e">
+  <script type="module" src="../assets/js/site.js?v=1220cb0e"></script>
+  <script type="module" src="../assets/js/write.js?v=1220cb0e"></script>
 </head>
 <body data-base="../" data-kind="post" data-view="split">
   <a class="skip" href="#main">Skip to content</a>
@@ -37,7 +37,21 @@
       <button type="button" class="site-search" data-cmdk aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span><kbd>⌘K</kbd></button></nav>
   </header>
   <main id="main" class="wrap writer">
-    <section class="page ed">
+    <section class="page" data-visitor>
+      <h1 class="page__h">This page is for the site owner</h1>
+      <p class="page__lede">It’s where I write posts. You can read them on the <a href="../blog/">Writing page</a>.</p>
+      <details class="wtoken" id="w-gate">
+        <summary>I’m the owner</summary>
+        <p class="cmt">Paste a GitHub token that can write to the site’s repository. To make one, use <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub’s fine-grained token page</a>: choose only <span class="mono">YashIsACoder/YashIsACoder</span>, and set Contents to Read and write. It stays in this browser and is only ever sent to GitHub.</p>
+        <form class="wtoken__row" id="w-gate-form">
+          <label class="sr-only" for="w-gate-token">GitHub token</label>
+          <input id="w-gate-token" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+          <button class="btn btn--primary" type="submit" id="w-gate-open">Open the editor</button>
+        </form>
+        <p class="cmt" id="w-gate-status" role="status"></p>
+      </details>
+    </section>
+    <section class="page ed" data-owner>
       <div class="ed__top">
         <div>
           <h1 class="page__h ed__h">Write</h1>

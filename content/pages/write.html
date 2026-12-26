@@ -1,5 +1,19 @@
 <!-- {"title": "Write: Yashwanth Madan", "description": "The editor for this site.", "base": "../", "active": "write", "noindex": true, "scripts": ["write.js"], "bodyAttrs": "data-base=\"../\" data-kind=\"post\" data-view=\"split\"", "mainClass": "writer"} -->
-    <section class="page ed">
+    <section class="page" data-visitor>
+      <h1 class="page__h">This page is for the site owner</h1>
+      <p class="page__lede">It’s where I write posts. You can read them on the <a href="../blog/">Writing page</a>.</p>
+      <details class="wtoken" id="w-gate">
+        <summary>I’m the owner</summary>
+        <p class="cmt">Paste a GitHub token that can write to the site’s repository. To make one, use <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub’s fine-grained token page</a>: choose only <span class="mono">YashIsACoder/YashIsACoder</span>, and set Contents to Read and write. It stays in this browser and is only ever sent to GitHub.</p>
+        <form class="wtoken__row" id="w-gate-form">
+          <label class="sr-only" for="w-gate-token">GitHub token</label>
+          <input id="w-gate-token" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+          <button class="btn btn--primary" type="submit" id="w-gate-open">Open the editor</button>
+        </form>
+        <p class="cmt" id="w-gate-status" role="status"></p>
+      </details>
+    </section>
+    <section class="page ed" data-owner>
       <div class="ed__top">
         <div>
           <h1 class="page__h ed__h">Write</h1>

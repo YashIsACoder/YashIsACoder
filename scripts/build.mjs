@@ -82,7 +82,7 @@ function load(dir, kind) {
 // ------------------------------------------------------------ page shell
 // on arrival, name the matching picture before the first paint (site.js names it on the way out)
 const REVEAL = `<script>addEventListener('pagereveal',function(e){if(!e.viewTransition)return;try{var k=sessionStorage.getItem('yash-morph'),p=k&&document.querySelector('[data-morph="'+k+'"]');if(p){p.style.viewTransitionName='picture';e.viewTransition.finished.then(function(){p.style.viewTransitionName=''})}}catch(x){}})</script>`;
-const themeScript = `<script>(function(){var t=null;try{t=localStorage.getItem('yash-theme')}catch(e){}var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';try{if(localStorage.getItem('yash-owner')==='1')document.documentElement.classList.add('is-owner')}catch(e){}})()</script>`;
+const themeScript = `<script>(function(){var t=null;try{t=localStorage.getItem('yash-theme')}catch(e){}var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';try{if(localStorage.getItem('yash-owner')==='1'&&localStorage.getItem('yash-write-token'))document.documentElement.classList.add('is-owner')}catch(e){}})()</script>`;
 
 // Browsers that support it load a page when the pointer rests on its link, so
 // it's there when you click. The editor and files are left alone.

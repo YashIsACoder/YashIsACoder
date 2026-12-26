@@ -4,14 +4,14 @@
 
 Open **https://yashisacoder.github.io/YashIsACoder/write/**.
 
+The editor only opens on a device with your token saved. The first time on each device, press **I’m the owner** and paste a fine-grained token (only this repo, **Contents: Read and write**). Everyone else sees a short note instead. The token stays in that browser, and **Forget token** hides the editor and the Write, Edit and Delete buttons again.
+
 1. Pick **blog post** or **course review**, fill in the title and the rest, and write in Markdown. The preview on the right is exactly what gets published, LaTeX included.
 2. Drafts save in your browser as you type (`⌘S` / `Ctrl+S` to save now).
-3. Press **publish on GitHub**. GitHub opens with the file filled in. Check it and press **Commit changes**.
+3. Press **Publish**. It commits the post to this repository without leaving the page.
 4. The GitHub Action rebuilds the site. The post is live about a minute later.
 
-Optional: under "commit directly from here", paste a fine-grained token (only this repo, **Contents: Read and write**) and posts commit without leaving the page. The token stays in that browser.
-
-To delete a post: on the Writing or Courses page (on a device where you've opened /write/), press **Delete** under the post and confirm. Or open it in the editor and choose **More → Delete this post…**. The Markdown file is removed from the repository, the next build takes its page off the site, and you can restore it from the repository history. Images it used stay in `docs/assets/posts/<post>/`.
+To delete a post: on the Writing or Courses page (on a device with your token saved), press **Delete** under the post and confirm. Or open it in the editor and choose **More → Delete this post…**. The Markdown file is removed from the repository, the next build takes its page off the site, and you can restore it from the repository history. Images it used stay in `docs/assets/posts/<post>/`.
 
 ## The terminal way
 

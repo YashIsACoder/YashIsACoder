@@ -104,7 +104,7 @@ kbd { font-family: var(--mono); font-size: .82em; padding: 1px 6px; border: 1px 
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
 .nowrap { white-space: nowrap; }
 /* links only the site's owner sees, on devices where they've opened the editor */
-html:not(.is-owner) [data-owner] { display: none !important; }
+html:not(.is-owner) [data-owner], html.is-owner [data-visitor] { display: none !important; }
 
 /* ---------- header and footer ---------- */
 .site-head { display: flex; align-items: center; justify-content: space-between; gap: 16px 32px; flex-wrap: wrap; padding-top: 28px; padding-bottom: 28px; }
@@ -770,6 +770,7 @@ body[data-kind="post"] .only-review, body[data-kind="review"] .only-post { displ
 .wpublish__main { display: flex; flex-wrap: wrap; gap: 10px; }
 .cmt { color: var(--ink-2); font-size: 15.5px; }
 .wtoken { padding: 14px 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+#w-gate { margin-top: 26px; }
 .wtoken summary { cursor: pointer; font-size: 16px; }
 .wtoken ol { font-size: 15.5px; line-height: 1.6; color: var(--ink-2); }
 .wtoken__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0 10px; }

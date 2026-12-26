@@ -20,28 +20,53 @@ import {
 } from '../vendor/codemirror.js';
 import { marked } from '../vendor/marked.esm.js';
 import katex from '../vendor/katex.mjs';
-import { createRenderer, esc, slugify, readTime } from './md.js?v=3ee7b1c9';
-import { mountWidgets } from './posts.js?v=3ee7b1c9';
-import { renderDiagrams } from './diagrams.js?v=3ee7b1c9';
-import { toast } from './site.js?v=3ee7b1c9';
-import { REPO, BRANCH, TOKEN_KEY, store, ghHeaders, contentsUrl, sitePath, githubDeleteUrl, deleteFile, followBuild, refreshPages, markGone, unmarkGone } from './github.js?v=3ee7b1c9';
+import { createRenderer, esc, slugify, readTime } from './md.js?v=1220cb0e';
+import { mountWidgets } from './posts.js?v=1220cb0e';
+import { renderDiagrams } from './diagrams.js?v=1220cb0e';
+import { toast } from './site.js?v=1220cb0e';
+import { REPO, BRANCH, TOKEN_KEY, store, ghHeaders, contentsUrl, sitePath, githubDeleteUrl, deleteFile, followBuild, refreshPages, markGone, unmarkGone } from './github.js?v=1220cb0e';
 
 const DRAFT_KEY = 'yash-write-draft';
 const VIEW_KEY = 'yash-write-view';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const niceDate = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d); return m ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}` : d; };
 const $ = (s) => document.querySelector(s);
-// The Write, Edit and Delete links only show on a device whose saved token can
-// push to the repository. Opening this page isn't enough.
-async function markOwner() {
-  const token = store.get(TOKEN_KEY);
-  if (!token) return;
+const isToken = (t) => /^(github_pat_|ghp_)\w+/.test(t);
+// The editor and the Write, Edit and Delete links only show on a device whose
+// saved token can push to the repository. Opening this page isn't enough.
+// Returns '' when the token can push, or why it can't.
+async function markOwner(token = store.get(TOKEN_KEY)) {
+  if (!token) { unmarkOwner(); return 'no token'; }
   const r = await fetch(`https://api.github.com/repos/${REPO}`, { headers: ghHeaders(token), cache: 'no-store' }).catch(() => null);
-  if (!r?.ok || !(await r.json()).permissions?.push) return;
+  if (!r) return 'Couldn’t reach GitHub. Check your connection and try again.';
+  if (r.status === 401) return 'GitHub didn’t accept that token. It may have expired.';
+  if (!r.ok) return `GitHub answered with an error (${r.status}). Try again in a minute.`;
+  if (!(await r.json()).permissions?.push) return 'That token can’t write to this site’s repository.';
   store.set('yash-owner', '1');
   document.documentElement.classList.add('is-owner');
+  return '';
+}
+function unmarkOwner() {
+  store.del('yash-owner');
+  document.documentElement.classList.remove('is-owner');
 }
 markOwner();
+
+// What everyone else sees here: a short note, and a box for the owner's token.
+$('#w-gate-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const box = $('#w-gate-token'), say = $('#w-gate-status'), open = $('#w-gate-open');
+  const t = box.value.trim();
+  if (!isToken(t)) { say.textContent = 'That doesn’t look like a GitHub token: it should start with github_pat_'; box.focus(); return; }
+  open.disabled = true; say.textContent = 'Checking with GitHub…';
+  const why = await markOwner(t);
+  open.disabled = false;
+  if (why) { say.textContent = why; box.focus(); return; }
+  store.set(TOKEN_KEY, t);
+  box.value = ''; say.textContent = '';
+  showSetupState();
+  toast('Token saved on this device');
+});
 
 const params = new URLSearchParams(location.search);
 const EDIT = /^content\/(blog|courses)\/[\w.-]+\.md$/.test(params.get('edit') || '') ? params.get('edit') : null;
@@ -756,12 +781,12 @@ function openSetup(why) { setup.open = true; setup.scrollIntoView({ block: 'cent
 showSetupState();
 $('#w-save-token').addEventListener('click', () => {
   const t = tokenIn.value.trim();
-  if (!/^(github_pat_|ghp_)\w+/.test(t)) { toast('That doesn’t look like a GitHub token: it should start with github_pat_'); tokenIn.focus(); return; }
+  if (!isToken(t)) { toast('That doesn’t look like a GitHub token: it should start with github_pat_'); tokenIn.focus(); return; }
   store.set(TOKEN_KEY, t); showSetupState(); setup.open = false;
   markOwner();
   toast('Token saved on this device. Press Publish.');
 });
-$('#w-forget').addEventListener('click', () => { store.del(TOKEN_KEY); showSetupState(); toast('Token removed from this device'); });
+$('#w-forget').addEventListener('click', () => { saveDraft(); store.del(TOKEN_KEY); showSetupState(); unmarkOwner(); scrollTo(0, 0); toast('Token removed from this device'); });
 
 const b64 = (s) => { const bytes = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); };
 $('#w-publish').addEventListener('click', async () => {

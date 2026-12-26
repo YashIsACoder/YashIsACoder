@@ -7,7 +7,7 @@
 // tenders accumulate. Nothing here is fitted to real data: the pattern comes
 // out of the bidding itself.
 
-import { posterior } from './gp.js?v=3ee7b1c9';
+import { posterior } from './gp.js?v=1220cb0e';
 
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, parent) => {
