@@ -22,25 +22,25 @@
   <meta name="twitter:image" content="https://yashisacoder.github.io/YashIsACoder/og/blog-to-push-or-to-emplace.png">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"To Push or to Emplace","description":"Two seemingly identical methods but serve different purposes","datePublished":"2026-11-30","author":{"@type":"Person","name":"Yashwanth Madan","url":"https://yashisacoder.github.io/YashIsACoder/","sameAs":["https://github.com/YashIsACoder","https://www.linkedin.com/in/yashwanth-madan-7ab57b282"]},"url":"https://yashisacoder.github.io/YashIsACoder/blog/to-push-or-to-emplace/","image":"https://yashisacoder.github.io/YashIsACoder/og/blog-to-push-or-to-emplace.png","keywords":"c++","mainEntityOfPage":"https://yashisacoder.github.io/YashIsACoder/blog/to-push-or-to-emplace/"}</script>
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-  <link rel="alternate" type="application/rss+xml" title="Yashwanth Madan: writing" href="../../feed.xml">
+  <link rel="alternate" type="application/rss+xml" title="Yashwanth Madan: blog" href="../../feed.xml">
   <script>(function(){var t=null;try{t=localStorage.getItem('yash-theme')}catch(e){}var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';try{if(localStorage.getItem('yash-owner')==='1'&&localStorage.getItem('yash-write-token'))document.documentElement.classList.add('is-owner')}catch(e){}})()</script>
   <script>addEventListener('pagereveal',function(e){if(!e.viewTransition)return;try{var k=sessionStorage.getItem('yash-morph'),p=k&&document.querySelector('[data-morph="'+k+'"]');if(p){p.style.viewTransitionName='picture';e.viewTransition.finished.then(function(){p.style.viewTransitionName=''})}}catch(x){}})</script>
   <script type="speculationrules">{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/YashIsACoder/*"},{"not":{"href_matches":["/YashIsACoder/write/*","/*.pdf","/*.xml"]}}]},"eagerness":"moderate"}]}</script>
   <link rel="preload" href="../../assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/fonts/newsreader-latin-text-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/katex/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/site.css?v=2ede6c64">
-  <script type="module" src="../../assets/js/site.js?v=2ede6c64"></script>
-  <script type="module" src="../../assets/js/posts.js?v=2ede6c64"></script>
-  <script type="module" src="../../assets/js/tables.js?v=2ede6c64"></script>
-  <script type="module" src="../../assets/js/covers.js?v=2ede6c64"></script>
+  <link rel="stylesheet" href="../../assets/css/site.css?v=e0d67903">
+  <script type="module" src="../../assets/js/site.js?v=e0d67903"></script>
+  <script type="module" src="../../assets/js/posts.js?v=e0d67903"></script>
+  <script type="module" src="../../assets/js/tables.js?v=e0d67903"></script>
+  <script type="module" src="../../assets/js/covers.js?v=e0d67903"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="wrap site-head">
     <a class="site-head__name" href="../../">Yashwanth Madan</a>
     <nav class="site-nav" aria-label="Sections">
-      <a href="../../blog/" aria-current="page">Writing</a>
+      <a href="../../blog/" aria-current="page">Blog</a>
       <a href="../../projects/">Projects</a>
       <a href="../../research/">Research</a>
       <a href="../../#work">Work</a>
@@ -56,7 +56,7 @@
       <article class="post">
         <div class="post__cover" style="--field:#DDE6FA;--on:#101C46" data-morph="post-to-push-or-to-emplace"><svg class="art art--low" data-art="blocks" viewBox="0 0 600 500" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path fill="#BBCBF3" d="M454.5,180 l64.1,-37 l64.1,37 l-64.1,37 z"/><path fill="#BBCBF3" d="M385.4,220 l64.1,-37 l64.1,37 l-64.1,37 z"/><path fill="#BBCBF3" d="M316.3,260 l64.1,-37 l64.1,37 l-64.1,37 z"/><g class="drop"><g transform="translate(0 -150)"><path fill="#FFA28A" d="M316.3,186 l64.1,-37 l64.1,37 l-64.1,37 z"/><path fill="#FF7D5C" d="M316.3,186 l64.1,37 v74 l-64.1,-37 z"/><path fill="#DE5836" d="M380.4,223 l64.1,-37 v74 l-64.1,37 z"/></g></g><path fill="#4A70E0" d="M247.3,226 l64.1,-37 l64.1,37 l-64.1,37 z"/><path fill="#1C45BF" d="M247.3,226 l64.1,37 v74 l-64.1,-37 z"/><path fill="#143594" d="M311.3,263 l64.1,-37 v74 l-64.1,37 z"/><path fill="#4A70E0" d="M178.2,266 l64.1,-37 l64.1,37 l-64.1,37 z"/><path fill="#1C45BF" d="M178.2,266 l64.1,37 v74 l-64.1,-37 z"/><path fill="#143594" d="M242.3,303 l64.1,-37 v74 l-64.1,37 z"/><path fill="#4A70E0" d="M109.1,306 l64.1,-37 l64.1,37 l-64.1,37 z"/><path fill="#1C45BF" d="M109.1,306 l64.1,37 v74 l-64.1,-37 z"/><path fill="#143594" d="M173.2,343 l64.1,-37 v74 l-64.1,37 z"/><path fill="#4A70E0" d="M40,346 l64.1,-37 l64.1,37 l-64.1,37 z"/><path fill="#1C45BF" d="M40,346 l64.1,37 v74 l-64.1,-37 z"/><path fill="#143594" d="M104.1,383 l64.1,-37 v74 l-64.1,37 z"/></svg></div>
         <header class="post__head">
-          <p class="post__kicker"><a href="../../blog/">Writing</a><time datetime="2026-11-30">30 Nov 2026</time><span>6 min read</span></p>
+          <p class="post__kicker"><a href="../../blog/">Blog</a><time datetime="2026-11-30">30 Nov 2026</time><span>6 min read</span></p>
           <h1>To Push or to Emplace</h1>
           <p class="post__summary">Two seemingly identical methods but serve different purposes</p>
           <div class="post__by"><span class="post__who"><b>Yashwanth Madan</b><span>Computer science and statistics, UNSW Sydney</span></span><span class="post__tags"><a href="../../blog/?tag=c%2B%2B">c++</a></span></div>
@@ -241,10 +241,10 @@ wallet.<span class="tok-f">emplace_back</span>(<span class="tok-n">100</span>); 
           <div class="author">
             <div>
               <p>I’m Yashwanth. I study computer science and statistics at UNSW Sydney and write about algorithms, C++, statistics and markets. If something here is wrong or could be clearer, I’d like to hear about it.</p>
-              <p class="btn-row"><a class="btn btn--primary" data-mail data-subject="Re: To Push or to Emplace" href="../../">Reply by email</a><a class="btn" href="../../blog/">All writing</a><a class="btn" data-owner href="../../write/?edit=content%2Fblog%2F2026-11-25-to-push-or-to-emplace.md">Edit this post</a></p>
+              <p class="btn-row"><a class="btn btn--primary" data-mail data-subject="Re: To Push or to Emplace" href="../../">Reply by email</a><a class="btn" href="../../blog/">All posts</a><a class="btn" data-owner href="../../write/?edit=content%2Fblog%2F2026-11-25-to-push-or-to-emplace.md">Edit this post</a></p>
             </div>
           </div>
-          <nav class="pager" aria-label="More writing"><a class="pager__next" href="../../blog/fast-fourier-transform-for-algorithms/"><small>Newer</small><b>Fast Fourier Transform for Algorithms</b><span>It&#39;s not just important for signals processing</span></a><a class="pager__prev" href="../../blog/dilworths-theorem/"><small>Older</small><b>Dilworth&#39;s theorem</b><span>Relationship between min count to max size</span></a></nav>
+          <nav class="pager" aria-label="More posts"><a class="pager__next" href="../../blog/fast-fourier-transform-for-algorithms/"><small>Newer</small><b>Fast Fourier Transform for Algorithms</b><span>It&#39;s not just important for signals processing</span></a><a class="pager__prev" href="../../blog/dilworths-theorem/"><small>Older</small><b>Dilworth&#39;s theorem</b><span>Relationship between min count to max size</span></a></nav>
           <details class="cite"><summary>Cite this post</summary><pre>@misc{madan2026to,
   author = {Yashwanth Madan},
   title  = {To Push or to Emplace},

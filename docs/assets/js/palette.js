@@ -3,7 +3,7 @@
 // email address, change the theme). Loaded the first time it's opened; the
 // list comes from assets/data/search.json, written by the build.
 
-import { mailto, toast } from './site.js?v=2ede6c64';
+import { mailto, toast } from './site.js?v=e0d67903';
 
 const ROOT = new URL('../../', import.meta.url);           // the site root, from assets/js/
 const EMAIL = decodeURIComponent(mailto().replace('mailto:', ''));
@@ -13,7 +13,7 @@ const ACTIONS = [
   { k: 'Action', t: 'Email me', s: EMAIL, run: () => { location.href = mailto(); } },
   { k: 'Action', t: 'GitHub', s: 'github.com/YashIsACoder', u: 'https://github.com/YashIsACoder' },
   { k: 'Action', t: 'LinkedIn', s: 'Yashwanth Madan', u: 'https://www.linkedin.com/in/yashwanth-madan-7ab57b282' },
-  { k: 'Action', t: 'Subscribe to the writing', s: 'RSS feed', u: 'feed.xml' },
+  { k: 'Action', t: 'Subscribe to the blog', s: 'RSS feed', u: 'feed.xml' },
   ...['light', 'dark', 'auto'].map((m) => ({ k: 'Theme', t: m === 'auto' ? 'Match my system’s theme' : `Switch to the ${m} theme`, s: '', run: () => { const b = document.querySelector(`[data-theme-choice="${m}"]`); if (b) b.click(); else setTheme(m); } }))
 ];
 function setTheme(m) {
@@ -81,7 +81,7 @@ function build() {
 function draw() {
   const terms = norm(input.value).split(/\s+/).filter(Boolean);
   if (!terms.length) {
-    // nothing typed yet: the sections, the newest writing, and the actions
+    // nothing typed yet: the sections, the newest posts, and the actions
     const latest = data.filter((x) => x.k === 'Post' || x.k === 'Course review').sort((a, b) => (b.d || '').localeCompare(a.d || '')).slice(0, 4);
     shown = [...data.filter((x) => x.k === 'Section'), ...latest, ...ACTIONS.slice(0, 3)];
   } else {

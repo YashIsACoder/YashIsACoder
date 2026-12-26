@@ -1,7 +1,7 @@
 // Talking to the site's GitHub repository from the browser: the saved token,
 // committing and deleting files, and following the build that puts a change
 // on the site. Used by /write/ and by the owner's Delete buttons on the
-// Writing and course review lists. The token lives only in this browser's
+// Blog and course review lists. The token lives only in this browser's
 // localStorage and is only ever sent to api.github.com.
 
 export const REPO = 'YashIsACoder/YashIsACoder';

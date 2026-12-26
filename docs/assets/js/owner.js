@@ -1,9 +1,9 @@
-// Delete buttons on the Writing and course review lists (owner's devices
+// Delete buttons on the Blog and course review lists (owner's devices
 // only). Delete asks once in the row, removes the Markdown file from the
 // repository, then follows the rebuild until the post is off the site.
 
-import { REPO, TOKEN_KEY, store, sitePath, githubDeleteUrl, deleteFile, followBuild, refreshPages, markGone, waitUntilGone } from './github.js?v=2ede6c64';
-import { toast } from './site.js?v=2ede6c64';
+import { REPO, TOKEN_KEY, store, sitePath, githubDeleteUrl, deleteFile, followBuild, refreshPages, markGone, waitUntilGone } from './github.js?v=e0d67903';
+import { toast } from './site.js?v=e0d67903';
 
 const base = new URL('../../', import.meta.url).href;   // the site root
 

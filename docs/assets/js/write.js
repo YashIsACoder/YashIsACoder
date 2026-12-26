@@ -20,11 +20,11 @@ import {
 } from '../vendor/codemirror.js';
 import { marked } from '../vendor/marked.esm.js';
 import katex from '../vendor/katex.mjs';
-import { createRenderer, esc, slugify, readTime } from './md.js?v=2ede6c64';
-import { mountWidgets } from './posts.js?v=2ede6c64';
-import { renderDiagrams } from './diagrams.js?v=2ede6c64';
-import { toast } from './site.js?v=2ede6c64';
-import { REPO, BRANCH, TOKEN_KEY, store, ghHeaders, contentsUrl, sitePath, githubDeleteUrl, deleteFile, followBuild, refreshPages, markGone, unmarkGone } from './github.js?v=2ede6c64';
+import { createRenderer, esc, slugify, readTime } from './md.js?v=e0d67903';
+import { mountWidgets } from './posts.js?v=e0d67903';
+import { renderDiagrams } from './diagrams.js?v=e0d67903';
+import { toast } from './site.js?v=e0d67903';
+import { REPO, BRANCH, TOKEN_KEY, store, ghHeaders, contentsUrl, sitePath, githubDeleteUrl, deleteFile, followBuild, refreshPages, markGone, unmarkGone } from './github.js?v=e0d67903';
 
 const DRAFT_KEY = 'yash-write-draft';
 const VIEW_KEY = 'yash-write-view';
@@ -392,7 +392,7 @@ function update() {
       $('#w-count').textContent = `${words.toLocaleString()} word${words === 1 ? '' : 's'}, ${readTime(words)}`;
       out.innerHTML = `
         <header class="post__head">
-          <p class="post__kicker"><a>${kind === 'review' ? 'Courses' : 'Writing'}</a>${kind === 'review' && f.course.value ? `<span>${esc(f.course.value)}</span>` : ''}<span>${esc(niceDate(f.date.value || today()))}</span><span>${readTime(words)}</span>${f.draft.checked ? '<span>Draft</span>' : ''}</p>
+          <p class="post__kicker"><a>${kind === 'review' ? 'Courses' : 'Blog'}</a>${kind === 'review' && f.course.value ? `<span>${esc(f.course.value)}</span>` : ''}<span>${esc(niceDate(f.date.value || today()))}</span><span>${readTime(words)}</span>${f.draft.checked ? '<span>Draft</span>' : ''}</p>
           <h1>${esc(f.title.value || 'Untitled')}</h1>
           ${f.summary.value.trim() ? `<p class="post__summary">${esc(f.summary.value)}</p>` : ''}
           <div class="post__by"><span class="post__who"><b>Yashwanth Madan</b><span>Computer science and statistics, UNSW Sydney</span></span>${tags.length ? `<span class="post__tags">${tags.map((t) => `<a>${esc(t)}</a>`).join('')}</span>` : ''}</div>

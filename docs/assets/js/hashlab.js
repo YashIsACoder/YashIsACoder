@@ -1,7 +1,7 @@
 // The live figures in the hash map post. Keys are whole numbers and the home
 // slot is the remainder, so a reader can check every step by hand.
 
-import { h, s, num, range, still, lab, button, choice, slider } from './labkit.js?v=2ede6c64';
+import { h, s, num, range, still, lab, button, choice, slider } from './labkit.js?v=e0d67903';
 
 const mix = (k, seed = 0) => { let v = Math.imul(k ^ (seed * 0x9e3779b1), 0x85ebca6b) >>> 0; v ^= v >>> 13; v = Math.imul(v, 0xc2b2ae35) >>> 0; v ^= v >>> 16; return v >>> 0; };
 const random = (seed) => { let v = seed >>> 0; return () => ((v = (Math.imul(v, 1664525) + 1013904223) >>> 0) / 4294967296); };
@@ -257,7 +257,7 @@ export function storage(el) {
 
 // the figures from the projects and research pages, reused as they are
 export async function demo(el) {
-  const { mount } = await import('./demos.js?v=2ede6c64');
+  const { mount } = await import('./demos.js?v=e0d67903');
   el.classList.add('lab', 'demo', `demo--${el.dataset.name}`); el.dataset.demo = el.dataset.name; el.replaceChildren(); mount(el);
 }
 

@@ -89,7 +89,7 @@ const themeScript = `<script>(function(){var t=null;try{t=localStorage.getItem('
 const SPECULATE = `<script type="speculationrules">${JSON.stringify({ prefetch: [{ source: 'document', where: { and: [{ href_matches: '/YashIsACoder/*' }, { not: { href_matches: ['/YashIsACoder/write/*', '/*.pdf', '/*.xml'] } }] }, eagerness: 'moderate' }] })}</script>`;
 
 export function shell({ title, description, base, url, active, body, scripts = ['posts.js', 'tables.js', 'covers.js'], noindex = false, bodyAttrs = '', mainClass = '', image = '', type = 'website', jsonld = null, serif = false }) {
-  const nav = [['blog', 'Writing', `${base}blog/`], ['projects', 'Projects', `${base}projects/`], ['research', 'Research', `${base}research/`], ['work', 'Work', `${base}#work`], ['courses', 'Courses', `${base}courses/`], ['cv', 'CV', `${base}cv.pdf`]];
+  const nav = [['blog', 'Blog', `${base}blog/`], ['projects', 'Projects', `${base}projects/`], ['research', 'Research', `${base}research/`], ['work', 'Work', `${base}#work`], ['courses', 'Courses', `${base}courses/`], ['cv', 'CV', `${base}cv.pdf`]];
   return `<!doctype html>
 <html lang="en" data-theme="light">
 <head>
@@ -103,7 +103,7 @@ export function shell({ title, description, base, url, active, body, scripts = [
   ${url ? `<link rel="canonical" href="${esc(url)}">` : ''}
   ${noindex ? '' : shareTags({ title, description, url, image, type, jsonld })}
   <link rel="icon" href="${base}favicon.svg" type="image/svg+xml">
-  <link rel="alternate" type="application/rss+xml" title="Yashwanth Madan: writing" href="${base}feed.xml">
+  <link rel="alternate" type="application/rss+xml" title="Yashwanth Madan: blog" href="${base}feed.xml">
   ${themeScript}
   ${REVEAL}
   ${SPECULATE}
@@ -244,7 +244,7 @@ function postPage(p, older, newer, section) {
   const base = '../../';
   const url = `${SITE}${section}/${p.slug}/`;
   const isReview = p.kind === 'review';
-  const sectionName = section === 'blog' ? 'Writing' : 'Courses';
+  const sectionName = section === 'blog' ? 'Blog' : 'Courses';
   const ratings = isReview ? `<div class="ratings" aria-label="Ratings"><span>Difficulty</span><span>${meter(p.difficulty)}</span><span>Workload</span><span>${meter(p.workload)}</span><span>Enjoyment</span><span>${meter(p.enjoyment)}</span>${p.again !== undefined ? `<span>Take it again?</span><span>${p.again ? 'Yes' : 'No'}</span>` : ''}${p.term ? `<span>Taken</span><span>${esc(p.term)}</span>` : ''}</div>` : '';
   const bib = `@misc{madan${p.date.slice(0, 4)}${slugify(p.title).split('-')[0]},\n  author = {${AUTHOR}},\n  title  = {${p.title}},\n  year   = {${p.date.slice(0, 4)}},\n  note   = {${url}}\n}`;
   const toc = p.toc.length ? `<nav class="toc" aria-label="On this page"><span class="toc__label">On this page</span>${p.toc.map((t) => `<a href="#${t.id}">${esc(t.text)}</a>`).join('')}</nav>` : '<div></div>';
@@ -265,15 +265,15 @@ function postPage(p, older, newer, section) {
           <div class="author">
             <div>
               <p>I’m Yashwanth. I study computer science and statistics at UNSW Sydney and write about algorithms, C++, statistics and markets. If something here is wrong or could be clearer, I’d like to hear about it.</p>
-              <p class="btn-row"><a class="btn btn--primary" data-mail data-subject="${esc('Re: ' + p.title)}" href="${base}">Reply by email</a><a class="btn" href="${base}${section}/">All ${section === 'blog' ? 'writing' : 'reviews'}</a><a class="btn" data-owner href="${base}write/?edit=${encodeURIComponent(p.source)}">Edit this post</a></p>
+              <p class="btn-row"><a class="btn btn--primary" data-mail data-subject="${esc('Re: ' + p.title)}" href="${base}">Reply by email</a><a class="btn" href="${base}${section}/">All ${section === 'blog' ? 'posts' : 'reviews'}</a><a class="btn" data-owner href="${base}write/?edit=${encodeURIComponent(p.source)}">Edit this post</a></p>
             </div>
           </div>
-          ${older || newer ? `<nav class="pager" aria-label="More ${section === 'blog' ? 'writing' : 'reviews'}">${newer ? `<a class="pager__next" href="${base}${section}/${newer.slug}/"><small>Newer</small><b>${esc(newer.title)}</b>${newer.summary ? `<span>${esc(newer.summary)}</span>` : ''}</a>` : ''}${older ? `<a class="pager__prev" href="${base}${section}/${older.slug}/"><small>Older</small><b>${esc(older.title)}</b>${older.summary ? `<span>${esc(older.summary)}</span>` : ''}</a>` : ''}</nav>` : ''}
+          ${older || newer ? `<nav class="pager" aria-label="More ${section === 'blog' ? 'posts' : 'reviews'}">${newer ? `<a class="pager__next" href="${base}${section}/${newer.slug}/"><small>Newer</small><b>${esc(newer.title)}</b>${newer.summary ? `<span>${esc(newer.summary)}</span>` : ''}</a>` : ''}${older ? `<a class="pager__prev" href="${base}${section}/${older.slug}/"><small>Older</small><b>${esc(older.title)}</b>${older.summary ? `<span>${esc(older.summary)}</span>` : ''}</a>` : ''}</nav>` : ''}
           <details class="cite"><summary>Cite this post</summary><pre>${esc(bib)}</pre></details>
         </footer>
       </article>
     </div>`;
-  const image = og(`${section}-${p.slug}`, { kicker: isReview ? `Course review, ${p.course}` : 'Writing', title: p.title, sub: p.summary, meta: `${nice(p.date)}, ${readTime(p.words)}` });
+  const image = og(`${section}-${p.slug}`, { kicker: isReview ? `Course review, ${p.course}` : 'Blog', title: p.title, sub: p.summary, meta: `${nice(p.date)}, ${readTime(p.words)}` });
   const jsonld = { '@type': 'BlogPosting', headline: p.title, description: p.summary || p.title, datePublished: p.date, author: PERSON, url, image: SITE + image, keywords: p.tags.join(', '), mainEntityOfPage: url };
   return shell({ title: `${p.title}: Yashwanth Madan`, description: p.summary || p.title, base, url, active: section, body, image, type: 'article', jsonld, serif: true });
 }
@@ -285,14 +285,14 @@ function blogIndex(posts) {
   const base = '../';
   const tags = [...new Set(posts.flatMap((p) => p.tags))].sort();
   const body = `    <section class="page">
-      <h1 class="page__h">Writing</h1>
+      <h1 class="page__h">Blog</h1>
       <p class="page__lede">Notes on what I’m building and learning: C++, algorithms, statistics, markets and solar cars. New posts also go out by <a href="${base}feed.xml">RSS</a>.</p>
       <p class="btn-row" data-owner style="margin-top:22px"><a class="btn btn--primary" href="${base}write/">Write a post</a><a class="btn" href="${base}write/?kind=review">Write a course review</a></p>
       <div class="filters" role="group" aria-label="Filter by tag" data-filters><button type="button" data-filter="all" aria-pressed="true">All</button>${tags.map((t) => `<button type="button" data-filter="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>
       <ul class="covers">${posts.map((p, i) => `<li class="${i === 0 ? 'is-lead' : ''}" data-tags="${esc(p.tags.join(' '))}" data-post="${esc(p.source)}">${card(p, base, i === 0)}${ownerActions(p, base)}</li>`).join('')}</ul>
     </section>`;
-  const image = og('writing', { kicker: 'Writing', title: 'Notes on C++, algorithms, statistics, markets and solar cars', meta: `${posts.length} post${posts.length === 1 ? '' : 's'}` });
-  return shell({ title: 'Writing: Yashwanth Madan', description: 'Notes on C++, algorithms, statistics, markets and solar cars.', base, url: `${SITE}blog/`, active: 'blog', body, image, jsonld: { '@type': 'Blog', name: 'Yashwanth Madan: writing', url: `${SITE}blog/`, author: PERSON } });
+  const image = og('writing', { kicker: 'Blog', title: 'Notes on C++, algorithms, statistics, markets and solar cars', meta: `${posts.length} post${posts.length === 1 ? '' : 's'}` });
+  return shell({ title: 'Blog: Yashwanth Madan', description: 'Notes on C++, algorithms, statistics, markets and solar cars.', base, url: `${SITE}blog/`, active: 'blog', body, image, jsonld: { '@type': 'Blog', name: 'Yashwanth Madan: blog', url: `${SITE}blog/`, author: PERSON } });
 }
 
 function coursesIndex(courses, reviews) {
@@ -346,7 +346,7 @@ function feed(items) {
   <channel>
     <title>Yashwanth Madan</title>
     <link>${SITE}</link>
-    <description>Writing and course reviews from ${AUTHOR}.</description>
+    <description>Blog posts and course reviews from ${AUTHOR}.</description>
     <language>en-au</language>${items.slice(0, 30).map((p) => `
     <item>
       <title>${esc(p.title)}</title>
@@ -455,7 +455,7 @@ function main() {
     ...[['Work', '#work', 'Commonwealth Bank, Sunswift Racing, Sydney Swans, UNSW', 'cba data science intern gaussian process bond auctions time series sunswift solar car race strategy swans aws data engineering tutor comp3110 experience jobs'],
       ['Research', 'research/', 'KAIROS and Karp’s algorithm', 'kairos hash map karp minimum mean cycle deterministic mdp markov decision process algorithms proofs comp3821 howard'],
       ['Projects', 'projects/', 'Things I have built', 'c++ python code github'],
-      ['Writing', 'blog/', 'Every post', 'blog posts articles'],
+      ['Blog', 'blog/', 'Every post', 'writing posts articles'],
       ['Courses', 'courses/', 'Every UNSW course, with reviews', 'unsw subjects reviews wam']]
       .map(([t, u, s, tags]) => ({ k: 'Section', t, u, s, tags })),
     ...RESEARCH.map((r) => ({ k: 'Research', t: r.title, u: `research/${r.id}/`, s: r.dek, tags: r.id === 'kairos' ? 'kairos hash map incremental rehashing tail latency c++' : 'karp minimum mean cycle mdp howard proofs comp3821' })),

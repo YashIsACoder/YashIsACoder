@@ -11,7 +11,7 @@ The editor only opens on a device with your token saved. The first time on each 
 3. Press **Publish**. It commits the post to this repository without leaving the page.
 4. The GitHub Action rebuilds the site. The post is live about a minute later.
 
-To delete a post: on the Writing or Courses page (on a device with your token saved), press **Delete** under the post and confirm. Or open it in the editor and choose **More → Delete this post…**. The Markdown file is removed from the repository, the next build takes its page off the site, and you can restore it from the repository history. Images it used stay in `docs/assets/posts/<post>/`.
+To delete a post: on the Blog or Courses page (on a device with your token saved), press **Delete** under the post and confirm. Or open it in the editor and choose **More → Delete this post…**. The Markdown file is removed from the repository, the next build takes its page off the site, and you can restore it from the repository history. Images it used stay in `docs/assets/posts/<post>/`.
 
 ## The terminal way
 
@@ -76,4 +76,4 @@ Palette: [Catppuccin](https://catppuccin.com) (MIT).
 
 ## Covers
 
-Every post has a cover on the homepage and the Writing page. A new post gets a colour and its title on its own. To give one a drawing, add a function to `scripts/figures.mjs` and list it in `COVERS` under the post's slug.
+Every post has a cover on the homepage and the Blog page. A new post gets a colour and its title on its own. To give one a drawing, add a function to `scripts/figures.mjs` and list it in `COVERS` under the post's slug.

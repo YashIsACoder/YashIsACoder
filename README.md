@@ -2,7 +2,7 @@
 
 I study Computer Science and Advanced Science at UNSW Sydney. At the Commonwealth Bank of Australia I worked on Gaussian process models of government bond auctions and built an exchange-data platform for high-frequency order book features; before that I worked on race strategy at Sunswift Racing. I'm interested in C++, algorithms, market data and simulation, and I'm looking for an honours thesis in algorithms or C++.
 
-**Site:** [yashisacoder.github.io/YashIsACoder](https://yashisacoder.github.io/YashIsACoder/) has my writing, projects you can try in the browser, research and course reviews.
+**Site:** [yashisacoder.github.io/YashIsACoder](https://yashisacoder.github.io/YashIsACoder/) has my blog, projects you can try in the browser, research and course reviews.
 
 - [**lowlat**](https://github.com/YashIsACoder/lowlat): a limit order book with price-time priority matching, with a ring buffer, a vector and an LRU cache, in C++20
 - [**ecm**](https://github.com/YashIsACoder/ecm): C++20 vehicle energy models with a race simulator and Python bindings

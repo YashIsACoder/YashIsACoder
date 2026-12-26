@@ -1,7 +1,7 @@
 // The live figures in "Fast Fourier Transform for Algorithms".
 // Each one starts on the example the text works through.
 
-import { h, s, num, sup, range, still, lab, button, choice, slider, bars } from './labkit.js?v=2ede6c64';
+import { h, s, num, sup, range, still, lab, button, choice, slider, bars } from './labkit.js?v=e0d67903';
 
 const cycle = (v, list) => list[(list.indexOf(v) + 1) % list.length];
 const x = (k) => (k === 0 ? '' : k === 1 ? 'x' : `x${sup(k)}`);

@@ -22,25 +22,25 @@
   <meta name="twitter:image" content="https://yashisacoder.github.io/YashIsACoder/og/blog-whats-inside-a-hash-map.png">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"What's Inside a Hash Map","description":"There's a lot hiding behind O(1)","datePublished":"2026-12-26","author":{"@type":"Person","name":"Yashwanth Madan","url":"https://yashisacoder.github.io/YashIsACoder/","sameAs":["https://github.com/YashIsACoder","https://www.linkedin.com/in/yashwanth-madan-7ab57b282"]},"url":"https://yashisacoder.github.io/YashIsACoder/blog/whats-inside-a-hash-map/","image":"https://yashisacoder.github.io/YashIsACoder/og/blog-whats-inside-a-hash-map.png","keywords":"c++, algorithms","mainEntityOfPage":"https://yashisacoder.github.io/YashIsACoder/blog/whats-inside-a-hash-map/"}</script>
   <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-  <link rel="alternate" type="application/rss+xml" title="Yashwanth Madan: writing" href="../../feed.xml">
+  <link rel="alternate" type="application/rss+xml" title="Yashwanth Madan: blog" href="../../feed.xml">
   <script>(function(){var t=null;try{t=localStorage.getItem('yash-theme')}catch(e){}var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';try{if(localStorage.getItem('yash-owner')==='1'&&localStorage.getItem('yash-write-token'))document.documentElement.classList.add('is-owner')}catch(e){}})()</script>
   <script>addEventListener('pagereveal',function(e){if(!e.viewTransition)return;try{var k=sessionStorage.getItem('yash-morph'),p=k&&document.querySelector('[data-morph="'+k+'"]');if(p){p.style.viewTransitionName='picture';e.viewTransition.finished.then(function(){p.style.viewTransitionName=''})}}catch(x){}})</script>
   <script type="speculationrules">{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/YashIsACoder/*"},{"not":{"href_matches":["/YashIsACoder/write/*","/*.pdf","/*.xml"]}}]},"eagerness":"moderate"}]}</script>
   <link rel="preload" href="../../assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/fonts/newsreader-latin-text-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../assets/katex/katex.min.css">
-  <link rel="stylesheet" href="../../assets/css/site.css?v=2ede6c64">
-  <script type="module" src="../../assets/js/site.js?v=2ede6c64"></script>
-  <script type="module" src="../../assets/js/posts.js?v=2ede6c64"></script>
-  <script type="module" src="../../assets/js/tables.js?v=2ede6c64"></script>
-  <script type="module" src="../../assets/js/covers.js?v=2ede6c64"></script>
+  <link rel="stylesheet" href="../../assets/css/site.css?v=e0d67903">
+  <script type="module" src="../../assets/js/site.js?v=e0d67903"></script>
+  <script type="module" src="../../assets/js/posts.js?v=e0d67903"></script>
+  <script type="module" src="../../assets/js/tables.js?v=e0d67903"></script>
+  <script type="module" src="../../assets/js/covers.js?v=e0d67903"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="wrap site-head">
     <a class="site-head__name" href="../../">Yashwanth Madan</a>
     <nav class="site-nav" aria-label="Sections">
-      <a href="../../blog/" aria-current="page">Writing</a>
+      <a href="../../blog/" aria-current="page">Blog</a>
       <a href="../../projects/">Projects</a>
       <a href="../../research/">Research</a>
       <a href="../../#work">Work</a>
@@ -56,7 +56,7 @@
       <article class="post">
         <div class="post__cover" style="--field:#101C46;--on:#FFFFFF" data-morph="post-whats-inside-a-hash-map"><svg class="art art--low" data-art="probes" viewBox="0 0 640 420" aria-hidden="true"><rect x="34" y="250" width="60" height="60" rx="8" fill="#5478E2" stroke="#5478E2" stroke-width="3"/><rect x="98" y="250" width="60" height="60" rx="8" fill="#5478E2" stroke="#5478E2" stroke-width="3"/><rect x="162" y="250" width="60" height="60" rx="8" fill="none" stroke="#8FA8EE" stroke-width="3"/><rect x="226" y="250" width="60" height="60" rx="8" fill="#5478E2" stroke="#5478E2" stroke-width="3"/><rect x="290" y="250" width="60" height="60" rx="8" fill="#5478E2" stroke="#5478E2" stroke-width="3"/><rect x="354" y="250" width="60" height="60" rx="8" fill="#5478E2" stroke="#5478E2" stroke-width="3"/><rect x="418" y="250" width="60" height="60" rx="8" fill="none" stroke="#8FA8EE" stroke-width="3"/><rect x="482" y="250" width="60" height="60" rx="8" fill="#5478E2" stroke="#5478E2" stroke-width="3"/><rect x="546" y="250" width="60" height="60" rx="8" fill="none" stroke="#8FA8EE" stroke-width="3"/><path d="M256 78V216" stroke="#FF7D5C" stroke-width="6" stroke-linecap="round" fill="none"/><rect x="226" y="36" width="60" height="60" rx="8" fill="#FF7D5C"/><path d="M256 238 C260 188 316 188 320 238" stroke="#FF7D5C" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M320 238 C324 188 380 188 384 238" stroke="#FF7D5C" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M384 238 C388 188 444 188 448 238" stroke="#FF7D5C" stroke-width="6" stroke-linecap="round" fill="none"/><rect x="418" y="250" width="60" height="60" rx="8" fill="#FF7D5C"/></svg></div>
         <header class="post__head">
-          <p class="post__kicker"><a href="../../blog/">Writing</a><time datetime="2026-12-26">26 Dec 2026</time><span>12 min read</span></p>
+          <p class="post__kicker"><a href="../../blog/">Blog</a><time datetime="2026-12-26">26 Dec 2026</time><span>12 min read</span></p>
           <h1>What&#39;s Inside a Hash Map</h1>
           <p class="post__summary">There&#39;s a lot hiding behind O(1)</p>
           <div class="post__by"><span class="post__who"><b>Yashwanth Madan</b><span>Computer science and statistics, UNSW Sydney</span></span><span class="post__tags"><a href="../../blog/?tag=c%2B%2B">c++</a><a href="../../blog/?tag=algorithms">algorithms</a></span></div>
@@ -234,10 +234,10 @@
           <div class="author">
             <div>
               <p>I’m Yashwanth. I study computer science and statistics at UNSW Sydney and write about algorithms, C++, statistics and markets. If something here is wrong or could be clearer, I’d like to hear about it.</p>
-              <p class="btn-row"><a class="btn btn--primary" data-mail data-subject="Re: What&#39;s Inside a Hash Map" href="../../">Reply by email</a><a class="btn" href="../../blog/">All writing</a><a class="btn" data-owner href="../../write/?edit=content%2Fblog%2F2026-12-26-whats-inside-a-hash-map.md">Edit this post</a></p>
+              <p class="btn-row"><a class="btn btn--primary" data-mail data-subject="Re: What&#39;s Inside a Hash Map" href="../../">Reply by email</a><a class="btn" href="../../blog/">All posts</a><a class="btn" data-owner href="../../write/?edit=content%2Fblog%2F2026-12-26-whats-inside-a-hash-map.md">Edit this post</a></p>
             </div>
           </div>
-          <nav class="pager" aria-label="More writing"><a class="pager__prev" href="../../blog/fast-fourier-transform-for-algorithms/"><small>Older</small><b>Fast Fourier Transform for Algorithms</b><span>It&#39;s not just important for signals processing</span></a></nav>
+          <nav class="pager" aria-label="More posts"><a class="pager__prev" href="../../blog/fast-fourier-transform-for-algorithms/"><small>Older</small><b>Fast Fourier Transform for Algorithms</b><span>It&#39;s not just important for signals processing</span></a></nav>
           <details class="cite"><summary>Cite this post</summary><pre>@misc{madan2026whats,
   author = {Yashwanth Madan},
   title  = {What&#39;s Inside a Hash Map},
