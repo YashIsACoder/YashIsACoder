@@ -6,6 +6,13 @@
     <description>Writing and course reviews from Yashwanth Madan.</description>
     <language>en-au</language>
     <item>
+      <title>What&#39;s Inside a Hash Map</title>
+      <link>https://yashisacoder.github.io/YashIsACoder/blog/whats-inside-a-hash-map/</link>
+      <guid>https://yashisacoder.github.io/YashIsACoder/blog/whats-inside-a-hash-map/</guid>
+      <pubDate>Fri, 25 Dec 2026 22:00:00 GMT</pubDate>
+      <description>There&#39;s a lot hiding behind O(1)</description>
+    </item>
+    <item>
       <title>Fast Fourier Transform for Algorithms</title>
       <link>https://yashisacoder.github.io/YashIsACoder/blog/fast-fourier-transform-for-algorithms/</link>
       <guid>https://yashisacoder.github.io/YashIsACoder/blog/fast-fourier-transform-for-algorithms/</guid>
