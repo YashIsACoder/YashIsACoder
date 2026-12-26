@@ -1,4 +1,4 @@
-import { renderDiagrams } from './diagrams.js?v=1220cb0e';
+import { renderDiagrams } from './diagrams.js?v=31536bac';
 // yash.nvim — blog and course-review pages: live widgets, the scroll-aware
 // table of contents and the list filters.
 // A post asks for a widget with a line like:   ::: widget paired-draws seed=7 trials=8
@@ -27,11 +27,18 @@ const WIDGETS = {
     render();
   }
 };
+// Bigger figures live in their own files and load only on the posts that use them.
+const LABS = [
+  [['poly-grid', 'poly-points', 'even-odd', 'roots', 'butterfly', 'sumset', 'slide', 'choices', 'wrap'], async () => (await import('./fftlab.js?v=31536bac')).FFT]
+];
 export function mountWidgets(root = document) {
   root.querySelectorAll('[data-widget]').forEach((el) => {
     el.classList.add('widget');
     const make = WIDGETS[el.dataset.widget];
-    if (make) make(el); else el.innerHTML = `<span class="widget__label">Unknown widget: ${esc(el.dataset.widget)}</span>`;
+    const file = LABS.find(([names]) => names.includes(el.dataset.widget));
+    if (make) make(el);
+    else if (file) file[1]().then((all) => all[el.dataset.widget](el)).catch(() => { el.innerHTML = '<span class="widget__label">This figure didn’t load. Reload the page to try again.</span>'; });
+    else el.innerHTML = `<span class="widget__label">Unknown widget: ${esc(el.dataset.widget)}</span>`;
   });
 }
 mountWidgets();
@@ -109,4 +116,4 @@ if (article) {
 }
 
 // Edit and Delete on the Writing and course review lists, for the owner.
-if (document.documentElement.classList.contains('is-owner') && document.querySelector('[data-delete]')) import('./owner.js?v=1220cb0e');
+if (document.documentElement.classList.contains('is-owner') && document.querySelector('[data-delete]')) import('./owner.js?v=31536bac');

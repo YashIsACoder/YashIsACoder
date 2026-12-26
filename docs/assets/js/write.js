@@ -20,11 +20,11 @@ import {
 } from '../vendor/codemirror.js';
 import { marked } from '../vendor/marked.esm.js';
 import katex from '../vendor/katex.mjs';
-import { createRenderer, esc, slugify, readTime } from './md.js?v=1220cb0e';
-import { mountWidgets } from './posts.js?v=1220cb0e';
-import { renderDiagrams } from './diagrams.js?v=1220cb0e';
-import { toast } from './site.js?v=1220cb0e';
-import { REPO, BRANCH, TOKEN_KEY, store, ghHeaders, contentsUrl, sitePath, githubDeleteUrl, deleteFile, followBuild, refreshPages, markGone, unmarkGone } from './github.js?v=1220cb0e';
+import { createRenderer, esc, slugify, readTime } from './md.js?v=31536bac';
+import { mountWidgets } from './posts.js?v=31536bac';
+import { renderDiagrams } from './diagrams.js?v=31536bac';
+import { toast } from './site.js?v=31536bac';
+import { REPO, BRANCH, TOKEN_KEY, store, ghHeaders, contentsUrl, sitePath, githubDeleteUrl, deleteFile, followBuild, refreshPages, markGone, unmarkGone } from './github.js?v=31536bac';
 
 const DRAFT_KEY = 'yash-write-draft';
 const VIEW_KEY = 'yash-write-view';

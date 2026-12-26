@@ -29,17 +29,7 @@ $$
 
 If we wanted to multiply them, we'd essentially be doing what we've been doing since high school: multiplying every term in one polynomial by every term in the other.
 
-```text
-                  P(x)
-             1       2x      3x²
-          ┌───────┬───────┬───────┐
-      4   │   4   │   8x  │ 12x²  │
-          ├───────┼───────┼───────┤
-Q(x)  5x  │   5x  │ 10x²  │ 15x³  │
-          ├───────┼───────┼───────┤
-      6x² │  6x²  │ 12x³  │ 18x⁴  │
-          └───────┴───────┴───────┘
-```
+::: widget poly-grid mode=numbers
 
 Collecting terms of the same degree gives us
 
@@ -71,17 +61,7 @@ More generally:
 
 We could therefore represent the same polynomial by its values instead.
 
-```text
-    Coefficient representation          Point-value representation
-
-        degree  0   1   2                  x     P(x)
-                ┌───┬───┬───┐              ───────────
-                │ 1 │ 2 │ 3 │      ⇄       0       1
-                └───┴───┴───┘              1       6
-                                           2      17
-
-                     Same polynomial, different information format.
-```
+::: widget poly-points
 
 The reason this is useful is almost embarrassingly simple. If $R(x)=P(x)Q(x)$, then
 
@@ -100,14 +80,6 @@ For our example, the product has degree four, so we need **five** points, not th
 | 2 | 17 | 38 | 646 |
 | 3 | 34 | 73 | 2482 |
 | 4 | 57 | 120 | 6840 |
-
-```text
-     P:    1      6      17      34      57
-           ×      ×       ×       ×       ×
-     Q:    4     15      38      73     120
-           ↓      ↓       ↓       ↓       ↓
-     R:    4     90     646    2482    6840
-```
 
 Once we're in this representation, multiplying two polynomials at $N$ points takes just $O(N)$ time. We can then recover the coefficients of the product using interpolation.
 
@@ -150,19 +122,7 @@ $$
 
 Notice that since $(-x)^2=x^2$, both evaluations require the exact same two smaller evaluations. The only difference is whether we add or subtract the odd contribution.
 
-```text
-                  E(x²)       x · O(x²)
-                     │             │
-                     ├──────┬──────┤
-                     │      │      │
-                     ▼      │      ▼
-                    (+)     │     (−)
-                     │             │
-                     ▼             ▼
-                    P(x)         P(−x)
-
-              Two smaller evaluations reused twice.
-```
+::: widget even-odd
 
 For instance, let $P(x)=1+2x+3x^2+4x^3$. To evaluate it at both $2$ and $-2$, we only need
 
@@ -203,33 +163,9 @@ $$
 
 For example, the fourth roots of unity are $1,i,-1,-i$.
 
-```text
-                     Im
-                      ↑
-                    i ●
-                      │
-                      │
-              −1 ●────┼────● 1   → Re
-                      │
-                      │
-                   −i ●
-```
-
 Now look at what happens when we square them:
 
-```text
-       4th roots          2nd roots         1st root
-
-           1 ───┐
-                ├──────────  1 ───┐
-          −1 ───┘                 │
-                                  ├────────── 1
-           i ───┐                 │
-                ├────────── −1 ───┘
-          −i ───┘
-
-               square            square
-```
+::: widget roots n=8
 
 Four distinct points become two, then two become one. And at each nontrivial level, we still have opposite pairs.
 
@@ -255,20 +191,7 @@ Suppose $N$ is a power of two and our polynomial has at most $N$ coefficients (p
 
 We split the coefficients into even and odd indices, recursively evaluate those two smaller polynomials at the $N/2$-th roots of unity, then combine the results.
 
-```text
-                 FFT(a₀, a₁, a₂, a₃, a₄, a₅, a₆, a₇)
-                                │
-                ┌───────────────┴───────────────┐
-                ▼                               ▼
-       FFT(a₀, a₂, a₄, a₆)             FFT(a₁, a₃, a₅, a₇)
-             /         \                     /         \
-            ▼           ▼                   ▼           ▼
-        (a₀, a₄)    (a₂, a₆)            (a₁, a₅)    (a₃, a₇)
-          /  \        /  \                /  \        /  \
-         a₀  a₄      a₂  a₆              a₁  a₅      a₃  a₇
-
-       Combine upwards: O(N) work at each of log₂ N levels.
-```
+::: widget butterfly
 
 For each $0\leq j<N/2$, let $E_j=E(\omega_{N/2}^j)$ and $O_j=O(\omega_{N/2}^j)$. The combine step is simply
 
@@ -297,26 +220,14 @@ To go in the other direction, the **inverse FFT** uses the same recursive struct
 
 ### 1.6. Putting it all together
 
-```text
-     Coefficients P                    Coefficients Q
-            │                                  │
-            ▼                                  ▼
-           FFT                                FFT
-            │                                  │
-            ▼                                  ▼
-        Values P                           Values Q
-            └────────────────┬─────────────────┘
-                             ▼
-                   Pointwise multiplication
-                             │
-                             ▼
-                         Values R
-                             │
-                             ▼
-                        Inverse FFT
-                             │
-                             ▼
-                    Coefficients R = P · Q
+```mermaid
+flowchart TB
+  P[Coefficients of P] -->|FFT| VP[Values of P]
+  Q[Coefficients of Q] -->|FFT| VQ[Values of Q]
+  VP --> M((×))
+  VQ --> M
+  M --> VR[Values of R]
+  VR -->|inverse FFT| R[Coefficients of R]
 ```
 
 The forward transforms and inverse transform each take $O(N\log N)$ time; the pointwise multiplication takes $O(N)$.
@@ -365,20 +276,7 @@ $$
 
 This operation on the coefficient arrays is what we call **convolution**. We treat coefficients outside their original ranges as zero.
 
-```text
-                           j
-                  0        1        2
-             ┌────────┬────────┬────────┐
-          0  │ a₀b₀   │ a₀b₁   │[a₀b₂]  │
-             ├────────┼────────┼────────┤
-      i   1  │ a₁b₀   │[a₁b₁]  │ a₁b₂   │
-             ├────────┼────────┼────────┤
-          2  │[a₂b₀]  │ a₂b₁   │ a₂b₂   │
-             └────────┴────────┴────────┘
-
-           c₂ = a₀b₂ + a₁b₁ + a₂b₀
-                └── all pairs with i + j = 2 ──┘
-```
+::: widget poly-grid mode=symbols
 
 Notice that we've grouped together all pairs of indices satisfying $i+j=k$, and aggregated their contributions.
 
@@ -423,11 +321,10 @@ Why do we multiply the frequencies? If we have two occurrences of $v$ and three 
 
 **Worked example.** Let $A=[1,1,3]$ and $B=[0,2,3]$.
 
-```text
-        value:   0   1   2   3
-        f_A:     0   2   0   1
-        f_B:     1   0   1   1
-```
+| Value | 0 | 1 | 2 | 3 |
+| :--- | :---: | :---: | :---: | :---: |
+| $f_A$ | 0 | 2 | 0 | 1 |
+| $f_B$ | 1 | 0 | 1 | 1 |
 
 Our polynomials are $P(x)=2x+x^3$ and $Q(x)=1+x^2+x^3$. Multiplying them gives
 
@@ -435,14 +332,7 @@ $$
 P(x)Q(x)=2x+3x^3+2x^4+x^5+x^6.
 $$
 
-```text
-   Target sum:       0   1   2   3   4   5   6
-                    ┌───┬───┬───┬───┬───┬───┬───┐
-   Number of pairs: │ 0 │ 2 │ 0 │ 3 │ 2 │ 1 │ 1 │
-                    └───┴───┴───┴───┴───┴───┴───┘
-                                  ↑
-                           (1,2), (1,2), (3,0)
-```
+::: widget sumset mode=sum
 
 The coefficient of $x^3$ is three, exactly the number of ways to make three. Note that the two occurrences of $(1,2)$ correspond to distinct index pairs.
 
@@ -464,13 +354,12 @@ Okay, but suppose we want differences instead. We want to count pairs satisfying
 
 The problem is that negative exponents aren't particularly convenient for our coefficient arrays. Rather than introducing $x^{-w}$, we can shift all the exponents by $U$ and reverse the second frequency array.
 
-```text
-                exponent   0   1   2   3
-         Original f_B:     1   0   1   1
-         Reversed f_B:     1   1   0   1
+| Exponent | 0 | 1 | 2 | 3 |
+| :--- | :---: | :---: | :---: | :---: |
+| Original $f_B$ | 1 | 0 | 1 | 1 |
+| Reversed $f_B$ | 1 | 1 | 0 | 1 |
 
-         Original value w becomes exponent U − w.
-```
+So the original value $w$ becomes exponent $U-w$.
 
 We keep $P$ the same, but define
 
@@ -493,13 +382,7 @@ $$
 
 For our previous example, the difference counts are
 
-```text
-   Difference k:       −3  −2  −1   0   1   2   3
-   Exponent U + k:      0   1   2   3   4   5   6
-   Number of pairs:     0   2   2   1   3   0   1
-                                        ↑
-                              (1,0), (1,0), (3,2)
-```
+::: widget sumset mode=difference
 
 Same complexity as before, just with a slight modification to our encoding.
 
@@ -519,14 +402,7 @@ We could slide the pattern along our sequence and calculate each dot product sep
 
 Consider $T=[2,1,3,4,2]$ and $P=[1,2,1]$.
 
-```text
-   Text index:       0   1   2   3   4
-   T:                2   1   3   4   2
-
-   P at shift 0:     1   2   1             score =  7
-   P at shift 1:         1   2   1         score = 11
-   P at shift 2:             1   2   1     score = 13
-```
+::: widget slide mode=dot
 
 Notice that positions $i$ in the text and $j$ in the pattern are aligned at shift $k$ if
 
@@ -553,15 +429,7 @@ $$
 
 For our example, the convolution produces the following coefficients:
 
-```text
-    Degree:      0    1    2    3    4    5    6
-               ┌────┬────┬────┬────┬────┬────┬────┐
-    Product:   │  2 │  5 │  7 │ 11 │ 13 │  8 │  2 │
-               └────┴────┴────┴────┴────┴────┴────┘
-                           └───────────┘
-                            valid shifts
-                             0   1   2
-```
+::: widget slide mode=dot overlap=all
 
 We only examine degrees $m-1,\ldots,n-1$, which correspond to the pattern lying entirely within the text. Everything outside represents a partial overlap.
 
@@ -579,17 +447,7 @@ Suppose we have a binary text $T$ of length $n$ and a binary pattern $P$ of leng
 
 The **Hamming distance** between equal-length strings is simply how many corresponding characters differ.
 
-```text
-   T:                1   0   1   1   0
-
-   P at shift 0:     1   1   0             distance = 2
-   Mismatches:           ×   ×
-
-   P at shift 1:         1   1   0         distance = 2
-   Mismatches:           ×       ×
-
-   P at shift 2:             1   1   0     distance = 0
-```
+::: widget slide mode=hamming
 
 Since we're trying to count mismatches, let's think about when a mismatch occurs.
 
@@ -615,20 +473,11 @@ $$
 
 The pattern is reversed for exactly the same reason as before. We want to count contributions from positions satisfying $i-j=k$.
 
-```text
-        Text contains 1         Pattern contains 0 (reversed)
-              T₁        ── × ──        P₀
-                              │
-                              ▼
-                        Count 1 vs 0
-                              │
-                              + ─────────────► Total mismatches
-                              │
-                        Count 0 vs 1
-                              ▲
-                              │
-              T₀        ── × ──        P₁
-        Text contains 0         Pattern contains 1 (reversed)
+```mermaid
+flowchart LR
+  A["T₁ × P₀"] -->|text 1, pattern 0| S((+))
+  B["T₀ × P₁"] -->|text 0, pattern 1| S
+  S --> C[Total mismatches]
 ```
 
 Consequently, we calculate
@@ -694,14 +543,7 @@ Same problem, different encoding. This is why it's worth thinking about what the
 
 Let's make our string matching problem slightly more annoying. Suppose the pattern contains a wildcard `?`, which matches any one character.
 
-```text
-   Text:       A   C   G   T   A
-   Pattern:    A   ?   G              match
-               ✓   ·   ✓
-
-   Pattern:        A   ?   G          no match
-                   ×   ·   ×
-```
+::: widget slide mode=wildcard
 
 For binary strings, we can simply give wildcard positions coefficient zero in both indicator polynomials from the previous example. This means they contribute to neither mismatch type.
 
@@ -778,17 +620,7 @@ For instance, the term $x^2$ in $R$ represents choosing two red horses. Its coef
 
 Multiplying these polynomials selects one term from each, adds the exponents, and counts how many choices give the same total.
 
-```text
-      Red        Blue       Green        Total
-       0    +      3    +      0     =     3
-       1    +      2    +      0     =     3
-       2    +      1    +      0     =     3
-       0    +      2    +      1     =     3
-       1    +      1    +      1     =     3
-       2    +      0    +      1     =     3
-       └───────────────────────┘
-             six valid choices
-```
+::: widget choices
 
 In fact,
 
@@ -834,15 +666,7 @@ Suppose we want to compare two sequences of length $n$ under every possible circ
 
 Rather than doing anything particularly clever with modular arithmetic, we can just duplicate one of the sequences.
 
-```text
-   Original:        A   B   C   D
-
-   Duplicated:      A   B   C   D   A   B   C   D
-                    └───────────┘                 shift 0: ABCD
-                        └───────────┘             shift 1: BCDA
-                            └───────────┘         shift 2: CDAB
-                                └───────────┘     shift 3: DABC
-```
+::: widget slide mode=circular
 
 Every possible rotation now appears as an ordinary contiguous substring in the duplicated sequence, starting at one of the indices $0,\ldots,n-1$.
 
@@ -872,15 +696,9 @@ If the values lie in a narrow interval starting at a large number, shifting by a
 
 FFT multiplication without sufficient padding computes a cyclic convolution: terms whose exponents are at least $N$ wrap around modulo $N$.
 
-```text
-    Insufficient length N = 4
+With length $N=4$, the term $x^3\cdot x^2=x^5$ comes back as $x^1$, because $5 \bmod 4=1$. With $N=8$ it stays where it belongs. The same thing happens to our very first example:
 
-    x³ · x² = x⁵       →       x¹   (since 5 mod 4 = 1)
-
-    Sufficient length N = 8
-
-    x³ · x² = x⁵       →       x⁵   (no wraparound)
-```
+::: widget wrap
 
 For ordinary polynomial multiplication, use some  $N\geq p+q+1$ where $N$ is divisible by 2. Circular alignment in the previous example was handled deliberately by duplicating the input; accidental wraparound here is not the same thing.
 
