@@ -2,30 +2,28 @@
 title: To Push or to Emplace
 date: 2026-11-30
 tags: [c++]
-summary: Two seemingly identical methods but serve different purposes
+summary: Two methods that look identical but do slightly different things
 ---
 
 ## Motivation
 
-Whilst doing some leetcode problems to kill time, and as a productive distraction from COMP3821, I always go for 
+Whilst doing leetcode problems as a productive distraction from COMP3821, I always go for
 
 ```cpp
 res.push_back(..)
 ```
 
-which is basically a given for any problem. However I tended to notice a lot of difference in leetcode solutions as some coders would opt to use the more arcane
+which is basically a given for any problem. However, I kept noticing that some people's solutions would use this instead
 
 ```cpp
 res.emplace_back(..)
 ```
 
-which as you'll agree with me has more words and is less natural to think about (Have you ever heard someone talk about emplacing somthing? I doubt so).
+which is longer and less natural to think about (have you ever heard someone talk about emplacing something?).
 
-Now to be fair, this is *leetcode we're talking about*, probably the worst place to be inquiring/pondering about style let alone langauge paradigms and internals: especially for something as grand as C++, however it still got me curious since if the difference was so trivial, the smart people in the committee would not have bothered adding it to the STL.
+Leetcode is probably the worst place to be learning about C++ internals, and swapping one for the other won't get your O(n!) solution passing. It still got me curious though, since the committee wouldn't have bothered adding it to the STL if the two were the same.
 
-If you're wondering which one to use for leetcode, I don't think this change is going to get your O(n!) solution passing anytime soon but it's worth a try (*or just chuck it into chatGPT like everyone else*).
-
-Now before we get into what `emplace_back` actually does, I think it's worth understanding what we've been doing all this time with `push_back`.
+Before we get into what `emplace_back` does, it's worth understanding what we've been doing all this time with `push_back`.
 
 ## What are we actually pushing back?
 
@@ -38,9 +36,7 @@ res.push_back(42);
 res.emplace_back(42);
 ```
 
-Both of these do essentially the same thing, and any performance difference here is probably more reflective of your compiler than your newfound expertise in C++.
-
-However, C++ isn't particularly interesting when all we're doing is throwing integers around. So let's introduce an object.
+Both of these do essentially the same thing for an integer. To see a difference we need an actual object.
 
 ```cpp
 struct Student {
@@ -52,7 +48,7 @@ struct Student {
 };
 ```
 
-Now suppose we wanted to populate a vector of students:
+Now suppose we want to fill a vector of students:
 
 ```cpp
 std::vector<Student> students;
@@ -61,17 +57,13 @@ students.push_back(Student("Juno", 99));
 students.emplace_back("Yash", 58);
 ```
 
-Notice something interesting here?
+In the first case we construct a `Student` ourselves and pass it into the vector. In the second case we never pass in a `Student` at all, just the arguments needed to construct one.
 
-In the first case we're explicitly constructing a `Student` object and subsequently passing it into our vector, whereas in the second case we're not even passing in a `Student` object.
-
-We're just passing in the arguments that would be needed to construct one.
-
-How does the vector know what to do with these arguments? And more importantly, where exactly is Yash being constructed?
+So how does the vector know what to do with these arguments, and where exactly is Yash being constructed?
 
 ## Construction, destruction and all that fun stuff
 
-To understand the difference, let's make our `Student` class a little more obnoxious by having it announce whenever something happens to it.
+To see the difference, let's have our `Student` print something whenever it gets constructed, copied, moved or destroyed.
 
 ```cpp
 struct Student {
@@ -99,7 +91,7 @@ struct Student {
 };
 ```
 
-Let's now run our little experiment.
+Then we add one student each way.
 
 ```cpp
 std::vector<Student> students;
@@ -112,7 +104,7 @@ std::cout << "\nemplace_back:\n";
 students.emplace_back("Yash", 58);
 ```
 
-This gives us the following output (before the vector itself goes out of scope).
+This gives us the following output (before the vector itself goes out of scope):
 
 ```
 push_back:
@@ -124,58 +116,43 @@ emplace_back:
 Constructed
 ```
 
-Juno has seemingly gone through an entire life cycle before Yash has been constructed.
+With `push_back`, three things happen for Juno:
 
-What's happening here is actually quite simple.
+1. A temporary `Student` is constructed.
+2. A second `Student` is move-constructed from it, inside the vector's memory.
+3. The temporary is destroyed.
 
-When we call `push_back`, we first construct a temporary `Student` object, move-construct another `Student` object within the memory allocated to our vector, and subsequently destroy the temporary object.
+With `emplace_back`, Yash is **constructed directly** in the vector's memory. There is no temporary, so there's nothing to move or destroy.
 
-With `emplace_back`, we **construct the object directly** within the memory allocated to our vector.
-
-There is no intermediate `Student` object to speak of and consequently no need to move or destroy one.
-
-Hence the term *emplace*, which according to its rather literal meaning is to put something into place *(which I guess isn't that arcane then)*.
+Hence the name *emplace*: it literally means to put something into place.
 
 ## How does it actually do this?
 
-Now this is where things get a little more interesting, and where we start to appreciate why `emplace_back` came about alongside some of the other features in C++11.
+`emplace_back` came in with C++11, and it relies on a couple of other features from the same release.
 
-If we look at the function signatures for `push_back`, we see something along the lines of:
+The signatures for `push_back` look something like this:
 
 ```cpp
 void push_back(const T& value);
 void push_back(T&& value);
 ```
 
-The former allows us to copy an existing object into our vector whilst the latter allows us to move from one.
+The first copies an existing object into our vector whilst the second moves from one. Either way, we're dealing with an object of type `T`.
 
-In either case, we're dealing with an object of type `T`.
-
-Now let's look at the signature for `emplace_back` (as of C++11).
+Now here's `emplace_back` (as of C++11):
 
 ```cpp
 template <typename... Args>
 void emplace_back(Args&&... args);
 ```
 
-Quite a bit more intimidating for something that supposedly just adds an element to the end of a vector.
+It's a bit more intimidating, but there are only two ideas in it.
 
-There are two rather interesting concepts working here:
+**Variadic templates** let a function take any number of arguments, of any types. The vector needs this because it can't know in advance what the constructor of your class looks like. Ours takes a name and a WAM, another might take five things.
 
-- Variadic templates
-- Perfect forwarding
+**Perfect forwarding** is what the `&&` is for. In this context it's called a forwarding reference, and it remembers whether each argument was an lvalue or an rvalue. That way it can be passed on to the constructor exactly as you gave it, so a temporary string still gets moved rather than copied.
 
-Variadic templates essentially allow our function to **accept an arbitrary number of arguments of potentially different types**.
-
-This is particularly useful given that our vector has no prior knowledge of how many arguments the constructor of some arbitrary class might require.
-
-One student might require a name and a WAM, another might require their degree, age, and an explanation as to why they've decided to pursue computer science in the current job market (no really, why?).
-
-As for the rather suspicious `&&`, in this context we're dealing with what are known as forwarding references.
-
-Without going too much into the rabbit hole that is value categories in C++, these allow us to preserve whether the arguments passed into our function were lvalues or rvalues when we subsequently forward them.
-
-A heavily simplified implementation of `emplace_back` might look something like this:
+A heavily simplified `emplace_back` might look like this:
 
 ```cpp
 template <typename... Args>
@@ -187,23 +164,13 @@ void emplace_back(Args&&... args) {
 }
 ```
 
-Now if you're wondering why there are brackets after `new`, this is what's known as placement new.
+If you're wondering why there are brackets after `new`, this is called placement new. The usual `new` gets some memory and constructs an object in it. Placement new only does the second part, at an address you give it.
 
-Unlike our conventional `new`, which would obtain memory and construct an object within it, placement new allows us to construct an object at an already specified memory location.
-
-Our vector already has memory allocated to it (assuming we have sufficient capacity), so why bother constructing an object elsewhere just to move it into this memory?
-
-We might as well construct it there to begin with.
-
-And that, for the most part, is the idea behind `emplace_back`.
+Our vector already has the memory (assuming there's enough capacity), so we might as well construct the object there to begin with. That's basically the whole idea behind `emplace_back`.
 
 ## Is emplace_back strictly better?
 
-At this point you might be tempted to do a global find and replace across their entire codebase and drop a new bullet point down in your CV.
-
-Unfortunately, things aren't quite that simple.
-
-Consider the following:
+Not really, so don't go and find-and-replace your whole codebase just yet. Consider the following:
 
 ```cpp
 Student Juno("Juno", 99);
@@ -212,30 +179,24 @@ students.push_back(Juno);
 students.emplace_back(Juno);
 ```
 
-In both cases we're invoking the copy constructor.
-
-Similarly,
+Both of these call the copy constructor. Similarly,
 
 ```cpp
 students.push_back(std::move(Juno));
 students.emplace_back(std::move(Juno));
 ```
 
-In both cases we're invoking the move constructor (considering each line independently).
+both of these call the move constructor (taking each line on its own).
 
-`emplace_back` doesn't magically eliminate copies or moves. It eliminates the need for an intermediate object *if* we give it the arguments to construct that object in the first place.
-
-In fact, something like
+So `emplace_back` only saves us the temporary object *if* we give it the arguments to construct one. Something like
 
 ```cpp
 students.emplace_back(Student("Juno", 99));
 ```
 
-rather defeats the purpose of using `emplace_back` to avoid a move, since we've gone ahead and constructed the temporary object ourselves anyway.
+defeats the purpose, since we've constructed the temporary ourselves anyway.
 
-There is also an interesting caveat pertaining to explicit constructors.
-
-Consider:
+There's also a catch with explicit constructors:
 
 ```cpp
 struct Money {
@@ -251,50 +212,38 @@ wallet.push_back(100);    // Compilation error
 wallet.emplace_back(100); // Perfectly valid
 ```
 
-The `explicit` keyword prevents an integer from being implicitly converted into a `Money` object.
+The `explicit` keyword stops an integer from being quietly converted into a `Money` object. `emplace_back` calls the constructor directly, so it's allowed.
 
-However, since `emplace_back` is forwarding the arguments to the constructor directly, we're allowed to invoke this explicit constructor.
-
-Whilst this is useful, it also means that `emplace_back` may happily compile something that `push_back` would have otherwise brought to attention.
+Whilst this is useful, it also means `emplace_back` can compile a mistake that `push_back` would have caught.
 
 ## What about time complexity?
 
-Just so this counts to my COMP3821 revision, I feel somewhat obliged to talk about the asymptotic complexity of these operations.
+Just so this counts towards my COMP3821 revision: both are amortised O(1), assuming a single element is cheap to construct and move. Both can also take O(n) when the vector runs out of room and has to move everything into a bigger block of memory.
 
-Both `push_back` and `emplace_back` have amortised O(1) complexity with respect to the number of elements in the vector, assuming constant-cost element operations.
-
-Both can also take O(n) time in the event that our vector needs to reallocate its underlying memory and relocate its existing elements.
-
-You may have noticed that earlier in our experiment I used
+That's why I had this line in the experiment earlier:
 
 ```cpp
 students.reserve(2);
 ```
 
-This was quite deliberate.
+Without it, we may have seen some extra moves as the vector grew, and it'd be harder to tell which ones came from `push_back`.
 
-Had we not reserved enough memory beforehand, we may have seen some additional calls to our move constructor as the vector grew, which would have rather muddied our experiment.
-
-`emplace_back` saves us from potentially unnecessary construction and movement of the newly inserted object. It does not save us from the mechanics of a dynamically resizing array.
-
-In fact, if you know how large your vector is going to be beforehand, calling `reserve()` may well be a more worthwhile optimisation than this whole topic.
+`emplace_back` can save a move for the new element, but it does nothing about the vector resizing. If you know how large your vector is going to be, calling `reserve()` is probably a more useful optimisation than this whole topic.
 
 ## So which one should I use?
 
-I think a fairly sensible rule of thumb is:
+My rule of thumb is:
 
 - If I already have an object, I'll use `push_back`.
 - If I have the arguments needed to construct an object, I'll consider `emplace_back`.
 - If I'm dealing with primitive types, I'll probably just use whichever one comes to mind first, ceebs.
 
-Of course, if we're working on something where every nanosecond matters, we ought to be benchmarking rather than debating about which function is faster.
+If every nanosecond matters, benchmark it. Depending on the object and the compiler, the difference could be negligible.
 
-What I find particularly fascinating about this whole thing isn't necessarily the performance improvement (which, depending on the object and compiler, could be rather negligible). It's the fact that two seemingly interchangeable lines of code open up a discussion about object lifetimes, memory allocation, move semantics, variadic templates and perfect forwarding.
-
-All of this from trying to put something at the end of an array.
+What I liked about this is how much you end up learning from two lines that look the same: object lifetimes, move semantics, variadic templates and perfect forwarding.
 
 Anyways, back to revision.
 
 ## References
-- [ cppref's emplace back]([https://](https://cppreference.com/cpp/container/vector/emplace_back))
-- [cppref's push back]([https://](https://en.cppreference.com/cpp/container/vector/push_back))
+- [cppreference: emplace_back](https://en.cppreference.com/w/cpp/container/vector/emplace_back)
+- [cppreference: push_back](https://en.cppreference.com/w/cpp/container/vector/push_back)

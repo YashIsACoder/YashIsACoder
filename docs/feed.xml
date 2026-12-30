@@ -10,21 +10,21 @@
       <link>https://yashisacoder.github.io/YashIsACoder/blog/whats-inside-a-hash-map/</link>
       <guid>https://yashisacoder.github.io/YashIsACoder/blog/whats-inside-a-hash-map/</guid>
       <pubDate>Fri, 25 Dec 2026 22:00:00 GMT</pubDate>
-      <description>There&#39;s a lot hiding behind O(1)</description>
+      <description>How they handle collisions, and what happens when they fill up</description>
     </item>
     <item>
       <title>Fast Fourier Transform for Algorithms</title>
       <link>https://yashisacoder.github.io/YashIsACoder/blog/fast-fourier-transform-for-algorithms/</link>
       <guid>https://yashisacoder.github.io/YashIsACoder/blog/fast-fourier-transform-for-algorithms/</guid>
       <pubDate>Wed, 02 Dec 2026 22:00:00 GMT</pubDate>
-      <description>It&#39;s not just important for signals processing</description>
+      <description>It&#39;s not just for signal processing</description>
     </item>
     <item>
       <title>To Push or to Emplace</title>
       <link>https://yashisacoder.github.io/YashIsACoder/blog/to-push-or-to-emplace/</link>
       <guid>https://yashisacoder.github.io/YashIsACoder/blog/to-push-or-to-emplace/</guid>
       <pubDate>Sun, 29 Nov 2026 22:00:00 GMT</pubDate>
-      <description>Two seemingly identical methods but serve different purposes</description>
+      <description>Two methods that look identical but do slightly different things</description>
     </item>
     <item>
       <title>Dilworth&#39;s theorem</title>
