@@ -6,6 +6,13 @@
     <description>Blog posts and course reviews from Yashwanth Madan.</description>
     <language>en-au</language>
     <item>
+      <title>LACUNA Part 1: Sockets in C++</title>
+      <link>https://yashisacoder.github.io/YashIsACoder/blog/lacuna-part-1-sockets-in-cpp/</link>
+      <guid>https://yashisacoder.github.io/YashIsACoder/blog/lacuna-part-1-sockets-in-cpp/</guid>
+      <pubDate>Thu, 31 Dec 2026 22:00:00 GMT</pubDate>
+      <description>Sending and receiving UDP packets in C++, starting from the C functions underneath</description>
+    </item>
+    <item>
       <title>What&#39;s Inside a Hash Map</title>
       <link>https://yashisacoder.github.io/YashIsACoder/blog/whats-inside-a-hash-map/</link>
       <guid>https://yashisacoder.github.io/YashIsACoder/blog/whats-inside-a-hash-map/</guid>

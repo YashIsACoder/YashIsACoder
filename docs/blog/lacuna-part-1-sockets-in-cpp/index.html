@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LACUNA Part 1: Sockets in C++: Yashwanth Madan</title>
+  <meta name="description" content="Sending and receiving UDP packets in C++, starting from the C functions underneath">
+  <meta property="og:title" content="LACUNA Part 1: Sockets in C++: Yashwanth Madan">
+  <meta property="og:description" content="Sending and receiving UDP packets in C++, starting from the C functions underneath">
+  
+  <link rel="canonical" href="https://yashisacoder.github.io/YashIsACoder/blog/lacuna-part-1-sockets-in-cpp/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Yashwanth Madan">
+  <meta property="og:url" content="https://yashisacoder.github.io/YashIsACoder/blog/lacuna-part-1-sockets-in-cpp/">
+  <meta property="og:image" content="https://yashisacoder.github.io/YashIsACoder/og/blog-lacuna-part-1-sockets-in-cpp.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="LACUNA Part 1: Sockets in C++: Yashwanth Madan">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LACUNA Part 1: Sockets in C++: Yashwanth Madan">
+  <meta name="twitter:description" content="Sending and receiving UDP packets in C++, starting from the C functions underneath">
+  <meta name="twitter:image" content="https://yashisacoder.github.io/YashIsACoder/og/blog-lacuna-part-1-sockets-in-cpp.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"LACUNA Part 1: Sockets in C++","description":"Sending and receiving UDP packets in C++, starting from the C functions underneath","datePublished":"2027-01-01","author":{"@type":"Person","name":"Yashwanth Madan","url":"https://yashisacoder.github.io/YashIsACoder/","sameAs":["https://github.com/YashIsACoder","https://www.linkedin.com/in/yashwanth-madan-7ab57b282"]},"url":"https://yashisacoder.github.io/YashIsACoder/blog/lacuna-part-1-sockets-in-cpp/","image":"https://yashisacoder.github.io/YashIsACoder/og/blog-lacuna-part-1-sockets-in-cpp.png","keywords":"c++, networking","mainEntityOfPage":"https://yashisacoder.github.io/YashIsACoder/blog/lacuna-part-1-sockets-in-cpp/"}</script>
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/rss+xml" title="Yashwanth Madan: blog" href="../../feed.xml">
+  <script>(function(){var t=null;try{t=localStorage.getItem('yash-theme')}catch(e){}var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light';try{if(localStorage.getItem('yash-owner')==='1'&&localStorage.getItem('yash-write-token'))document.documentElement.classList.add('is-owner')}catch(e){}})()</script>
+  <script>addEventListener('pagereveal',function(e){if(!e.viewTransition)return;try{var k=sessionStorage.getItem('yash-morph'),p=k&&document.querySelector('[data-morph="'+k+'"]');if(p){p.style.viewTransitionName='picture';e.viewTransition.finished.then(function(){p.style.viewTransitionName=''})}}catch(x){}})</script>
+  <script type="speculationrules">{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/YashIsACoder/*"},{"not":{"href_matches":["/YashIsACoder/write/*","/*.pdf","/*.xml"]}}]},"eagerness":"moderate"}]}</script>
+  <link rel="preload" href="../../assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/newsreader-latin-text-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../assets/katex/katex.min.css">
+  <link rel="stylesheet" href="../../assets/css/site.css?v=805587a2">
+  <script type="module" src="../../assets/js/site.js?v=805587a2"></script>
+  <script type="module" src="../../assets/js/posts.js?v=805587a2"></script>
+  <script type="module" src="../../assets/js/tables.js?v=805587a2"></script>
+  <script type="module" src="../../assets/js/covers.js?v=805587a2"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap site-head">
+    <a class="site-head__name" href="../../">Yashwanth Madan</a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="../../blog/" aria-current="page">Blog</a>
+      <a href="../../projects/">Projects</a>
+      <a href="../../research/">Research</a>
+      <a href="../../#work">Work</a>
+      <a href="../../courses/">Courses</a>
+      <a href="../../cv.pdf">CV</a>
+      <a href="../../write/" data-owner>Write</a>
+      <button type="button" class="site-search" data-cmdk aria-label="Search the site"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Search</span><kbd>⌘K</kbd></button></nav>
+  </header>
+  <main id="main" class="wrap">
+    <div class="post-layout">
+      <nav class="toc" aria-label="On this page"><span class="toc__label">On this page</span><a href="#motivation">Motivation</a><a href="#udp-or-tcp">UDP or TCP?</a><a href="#what-is-a-socket">What is a socket?</a><a href="#opening-a-socket">Opening a socket</a><a href="#binding-to-a-port">Binding to a port</a><a href="#byte-order">Byte order</a><a href="#receiving-a-packet">Receiving a packet</a><a href="#sending-a-packet">Sending a packet</a><a href="#closing-the-socket">Closing the socket</a><a href="#raii">RAII</a><a href="#copying-and-moving">Copying and moving</a><a href="#exceptions-instead-of-return-codes">Exceptions instead of return codes</a><a href="#c-and-c-side-by-side">C and C++ side by side</a><a href="#whats-next">What&#39;s next</a><a href="#references">References</a></nav>
+      <div class="readbar" aria-hidden="true"><span></span></div>
+      <article class="post">
+        <div class="post__cover" style="--field:#1C45BF;--on:#FFFFFF" data-morph="post-lacuna-part-1-sockets-in-cpp"><svg class="art art--low" data-art="gap" viewBox="0 0 640 420" aria-hidden="true"><circle cx="56" cy="84" r="42" fill="none" stroke="#FFFFFF" stroke-width="5"/><circle cx="56" cy="84" r="13" fill="#FFFFFF"/><rect x="122" y="100" width="58" height="58" rx="8" fill="#8FA8EE"/><rect x="206" y="139.8" width="58" height="58" rx="8" fill="#8FA8EE"/><rect x="290" y="179.5" width="58" height="58" rx="8" fill="none" stroke="#FF7D5C" stroke-width="5" stroke-dasharray="11 9"/><rect x="374" y="219.3" width="58" height="58" rx="8" fill="#8FA8EE"/><rect x="458" y="259.1" width="58" height="58" rx="8" fill="#8FA8EE"/><circle cx="584" cy="334" r="42" fill="none" stroke="#FFFFFF" stroke-width="5"/><circle cx="584" cy="334" r="13" fill="#FFFFFF"/></svg></div>
+        <header class="post__head">
+          <p class="post__kicker"><a href="../../blog/">Blog</a><time datetime="2027-01-01">1 Jan 2027</time><span>8 min read</span></p>
+          <h1>LACUNA Part 1: Sockets in C++</h1>
+          <p class="post__summary">Sending and receiving UDP packets in C++, starting from the C functions underneath</p>
+          <div class="post__by"><span class="post__who"><b>Yashwanth Madan</b><span>Computer science and statistics, UNSW Sydney</span></span><span class="post__tags"><a href="../../blog/?tag=c%2B%2B">c++</a><a href="../../blog/?tag=networking">networking</a></span></div>
+        </header>
+        
+        <div class="prose"><h2 id="motivation">Motivation<a class="anchor" href="#motivation" aria-label="Link to this section">#</a></h2>
+<p>LACUNA is a market data feed handler I&#39;m building in C++. An exchange sends out a message every time an order is added, cancelled or traded, and a feed handler listens to those messages and keeps its own copy of the order book. I&#39;m basing mine on the ASX feed, which arrives over UDP.</p>
+<p>Before it can do anything with an order, it has to receive a packet. I&#39;ve done something similar in COMP3331, but that was in Python, where opening a socket and reading from it takes about three lines. In C++ you call the operating system&#39;s C functions directly, so a lot of what Python hides is now yours to deal with.</p>
+<p>This post goes through a small UDP receiver and sender, using the first version of LACUNA&#39;s code. The first half is mostly networking. The second half is about where C++ makes this nicer than plain C.</p>
+<h2 id="udp-or-tcp">UDP or TCP?<a class="anchor" href="#udp-or-tcp" aria-label="Link to this section">#</a></h2>
+<p>There are two main ways to send data between programs over a network.</p>
+<p><strong>TCP</strong> sets up a connection first and gives you a continuous stream of bytes. If something gets lost on the way, it&#39;s resent, and everything after it waits so that the bytes stay in order.</p>
+<p><strong>UDP</strong> sends separate packets, called datagrams. There&#39;s no connection, and nothing is resent. A packet can go missing, turn up twice or arrive out of order, and it&#39;s up to your program to notice.</p>
+<p>TCP sounds like the obvious choice, but exchanges usually send live market data over UDP. One packet can go to many receivers at once (this is called multicast), and if one gets lost, the newer prices behind it don&#39;t have to wait.</p>
+<p>We won&#39;t touch multicast yet. Both programs here run on the same machine.</p>
+<h2 id="what-is-a-socket">What is a socket?<a class="anchor" href="#what-is-a-socket" aria-label="Link to this section">#</a></h2>
+<p>A socket is what the operating system gives your program so it can send and receive over the network. The kernel does the actual work and keeps a queue of packets that have arrived. Your program asks for things using a handful of functions:</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>socket()</code></td>
+<td>Creates a socket</td>
+</tr>
+<tr>
+<td><code>bind()</code></td>
+<td>Gives it an address and port</td>
+</tr>
+<tr>
+<td><code>recvfrom()</code></td>
+<td>Waits for a packet and copies it into your buffer</td>
+</tr>
+<tr>
+<td><code>sendto()</code></td>
+<td>Sends a packet to an address</td>
+</tr>
+<tr>
+<td><code>close()</code></td>
+<td>Closes the socket</td>
+</tr>
+</tbody></table>
+<p>Here&#39;s the order they get called in:</p>
+<figure class="diagram" data-mermaid="sequenceDiagram
+  participant S as Sender
+  participant K as Kernel
+  participant R as Receiver
+  R-&gt;&gt;K: socket, bind
+  R-&gt;&gt;K: recvfrom
+  Note over R: asleep
+  S-&gt;&gt;K: socket
+  S-&gt;&gt;K: sendto
+  K--&gt;&gt;S: 5
+  K--&gt;&gt;R: &quot;hello&quot;, 5"><pre class="diagram__src"><code>sequenceDiagram
+  participant S as Sender
+  participant K as Kernel
+  participant R as Receiver
+  R-&gt;&gt;K: socket, bind
+  R-&gt;&gt;K: recvfrom
+  Note over R: asleep
+  S-&gt;&gt;K: socket
+  S-&gt;&gt;K: sendto
+  K--&gt;&gt;S: 5
+  K--&gt;&gt;R: &quot;hello&quot;, 5</code></pre></figure>
+<p>These are C functions from POSIX, which both Linux and macOS support. C++ has no networking in its standard library as of C++23, so unless you bring in something like Boost.Asio, this is what you use.</p>
+<h2 id="opening-a-socket">Opening a socket<a class="anchor" href="#opening-a-socket" aria-label="Link to this section">#</a></h2>
+<figure class="code" data-lang="C++"><pre><code class="language-cpp"><span class="tok-k">int</span> server_fd = <span class="tok-f">socket</span>(<span class="tok-t">AF_INET</span>, <span class="tok-t">SOCK_DGRAM</span>, <span class="tok-n">0</span>);
+<span class="tok-k">if</span> (server_fd &lt; <span class="tok-n">0</span>) {
+  <span class="tok-f">perror</span>(<span class="tok-s">&quot;socket&quot;</span>);
+  <span class="tok-k">return</span> <span class="tok-n">1</span>;
+}</code></pre></figure>
+<p><code>AF_INET</code> means IPv4 and <code>SOCK_DGRAM</code> means UDP. I first wrote <code>SOCK_STREAM</code>, which is TCP. It compiles and runs without complaint, so it&#39;s an easy one to miss.</p>
+<p>What you get back is a <strong>file descriptor</strong>, which is just an integer that the kernel uses to look up your socket. Mine was 3, because 0, 1 and 2 are already used for standard input, output and error.</p>
+<p>C functions can&#39;t throw exceptions, so they return -1 when something goes wrong and put the reason in a global called <code>errno</code>. <code>perror</code> prints it in words. You&#39;ll see this same check after every call.</p>
+<h2 id="binding-to-a-port">Binding to a port<a class="anchor" href="#binding-to-a-port" aria-label="Link to this section">#</a></h2>
+<p>An IP address gets a packet to the right machine, and a port gets it to the right socket on that machine. The receiver has to pick a port so that senders know where to aim.</p>
+<figure class="code" data-lang="C++"><pre><code class="language-cpp">sockaddr_in address{};
+address.sin_family = <span class="tok-t">AF_INET</span>;
+address.sin_port = <span class="tok-f">htons</span>(<span class="tok-n">9000</span>);
+address.sin_addr.s_addr = <span class="tok-f">htonl</span>(<span class="tok-t">INADDR_LOOPBACK</span>);
+
+<span class="tok-k">int</span> result = <span class="tok-f">bind</span>(server_fd, reinterpret_cast&lt;sockaddr *&gt;(&amp;address),
+                  <span class="tok-k">sizeof</span>(address));
+<span class="tok-k">if</span> (result == -<span class="tok-n">1</span>) {
+  <span class="tok-f">perror</span>(<span class="tok-s">&quot;bind&quot;</span>);
+  <span class="tok-f">close</span>(server_fd);
+  <span class="tok-k">return</span> <span class="tok-n">1</span>;
+}</code></pre></figure>
+<p><code>INADDR_LOOPBACK</code> is 127.0.0.1, which always means &quot;this computer&quot;. Packets sent there never leave your machine, so it&#39;s handy for testing.</p>
+<p>The <code>reinterpret_cast</code> is there because <code>bind</code> works with several kinds of address (IPv4, IPv6 and others). C has no overloading or templates, so it takes a pointer to a generic <code>sockaddr</code> and you cast yours to match.</p>
+<p>Only one socket can have the port. If you start a second receiver whilst the first is running, <code>bind</code> fails:</p>
+<div data-widget="same-port"><span class="widget__label">loading same-port…</span></div>
+<h2 id="byte-order">Byte order<a class="anchor" href="#byte-order" aria-label="Link to this section">#</a></h2>
+<p>What&#39;s <code>htons</code> doing in there?</p>
+<p>The number 9000 is <code>2328</code> in hex, so it takes up two bytes, <code>23</code> and <code>28</code>. Most machines are little-endian and store the <code>28</code> first. Network protocols are big-endian and expect the <code>23</code> first. <code>htons</code> (&quot;host to network short&quot;) converts a 16-bit number from your machine&#39;s order to the network&#39;s, and <code>htonl</code> does the same for 32 bits.</p>
+<div data-widget="byteorder"><span class="widget__label">loading byteorder…</span></div>
+<p>If you forget it, you bind to port 10275. That&#39;s a valid port, so <code>bind</code> succeeds and your receiver sits there waiting for packets that are going to 9000.</p>
+<p>Every number inside a packet has this problem too, so it&#39;ll come up again when we start decoding real messages.</p>
+<h2 id="receiving-a-packet">Receiving a packet<a class="anchor" href="#receiving-a-packet" aria-label="Link to this section">#</a></h2>
+<figure class="code" data-lang="C++"><pre><code class="language-cpp"><span class="tok-t">std::array</span>&lt;<span class="tok-t">std::byte</span>, <span class="tok-n">2048</span>&gt; buffer{};
+sockaddr_in sender{};
+
+<span class="tok-k">while</span> (<span class="tok-k">true</span>) {
+  socklen_t sender_len = <span class="tok-k">sizeof</span>(sender);
+
+  ssize_t n = <span class="tok-f">recvfrom</span>(server_fd, buffer.<span class="tok-f">data</span>(), buffer.<span class="tok-f">size</span>(), <span class="tok-n">0</span>,
+                       reinterpret_cast&lt;sockaddr *&gt;(&amp;sender), &amp;sender_len);
+  <span class="tok-k">if</span> (n == -<span class="tok-n">1</span>) {
+    <span class="tok-f">perror</span>(<span class="tok-s">&quot;recvfrom&quot;</span>);
+    <span class="tok-f">close</span>(server_fd);
+    <span class="tok-k">return</span> <span class="tok-n">1</span>;
+  }
+
+  <span class="tok-t">std::cout</span> &lt;&lt; <span class="tok-s">&quot;size: &quot;</span> &lt;&lt; n &lt;&lt; <span class="tok-t">std::endl</span>;
+
+  <span class="tok-t">std::cout</span> &lt;&lt; <span class="tok-t">std::hex</span>;
+  <span class="tok-k">for</span> (ssize_t i{}; i &lt; n; ++i) {
+    <span class="tok-t">std::cout</span> &lt;&lt; <span class="tok-s">&#39; &#39;</span> &lt;&lt; <span class="tok-t">std::to_integer</span>&lt;<span class="tok-k">int</span>&gt;(buffer[i]);
+  }
+  <span class="tok-t">std::cout</span> &lt;&lt; <span class="tok-t">std::dec</span> &lt;&lt; <span class="tok-t">std::endl</span>;
+}</code></pre></figure>
+<p><code>recvfrom</code> is a <strong>blocking</strong> call. If no packet is waiting, the kernel puts your program to sleep and wakes it up when one arrives. It then copies the packet into <code>buffer</code>, fills in <code>sender</code> with where it came from, and returns the number of bytes.</p>
+<p>Each call gives you one whole packet. If the packet is bigger than the buffer, the extra bytes are thrown away. Ethernet packets normally carry up to 1500 bytes, so 2048 is enough here.</p>
+<p>It&#39;s important that the loop stops at <code>n</code> and not at the end of the buffer. The buffer gets reused, so whatever is past <code>n</code> is left over from an earlier packet. Try receiving &quot;hello&quot; and then &quot;hi&quot;, and print up to <code>buffer.size()</code>:</p>
+<div data-widget="leftovers"><span class="widget__label">loading leftovers…</span></div>
+<p>The buffer itself is a small improvement on C. A C array turns into a plain pointer when you pass it to a function and forgets its size, whilst <code>std::array</code> keeps it. <code>std::byte</code> is there because this is raw data, and it stops you from accidentally doing arithmetic on it or printing it as text. That&#39;s why the loop needs <code>std::to_integer</code>.</p>
+<h2 id="sending-a-packet">Sending a packet<a class="anchor" href="#sending-a-packet" aria-label="Link to this section">#</a></h2>
+<p>The sender opens a socket in the same way, then fills in a <code>sockaddr_in</code> with where the packet should go.</p>
+<figure class="code" data-lang="C++"><pre><code class="language-cpp"><span class="tok-t">std::string_view</span> message = <span class="tok-s">&quot;hello&quot;</span>;
+
+ssize_t result =
+    <span class="tok-f">sendto</span>(client_fd, message.<span class="tok-f">data</span>(), message.<span class="tok-f">size</span>(), <span class="tok-n">0</span>,
+           reinterpret_cast&lt;sockaddr *&gt;(&amp;destination), <span class="tok-k">sizeof</span>(destination));
+<span class="tok-k">if</span> (result == -<span class="tok-n">1</span>) {
+  <span class="tok-f">perror</span>(<span class="tok-s">&quot;sendto&quot;</span>);
+  <span class="tok-k">return</span> <span class="tok-n">1</span>;
+}</code></pre></figure>
+<p>It doesn&#39;t call <code>bind</code>, because nobody needs to know its port in advance. The kernel picks a free one when it sends.</p>
+<p>Here&#39;s what happens when the receiver is running and we send it &quot;hello&quot; three times:</p>
+<div data-widget="trip"><span class="widget__label">loading trip…</span></div>
+<p>What happens if the receiver isn&#39;t running? <code>sendto</code> still succeeds. It only tells you that the kernel accepted the packet, and says nothing about whether anyone got it.</p>
+<div data-widget="journey"><span class="widget__label">loading journey…</span></div>
+<p>This matters a lot for market data. If a packet with a cancelled order goes missing, your order book still has that order in it, and there&#39;s no error to tell you. Dealing with that is what the rest of LACUNA is about (a lacuna is a gap or missing piece).</p>
+<h2 id="closing-the-socket">Closing the socket<a class="anchor" href="#closing-the-socket" aria-label="Link to this section">#</a></h2>
+<p>Look at the <code>sendto</code> check again. It returns without closing the socket. That was a real mistake in my first version.</p>
+<p>You get away with it in a program that exits straight after, because the kernel closes everything for you. A feed handler runs all day, and each process can only have so many descriptors open. Here&#39;s a loop that calls a function with this mistake, and then the same loop with the fix we&#39;re about to write:</p>
+<div data-widget="leak"><span class="widget__label">loading leak…</span></div>
+<p>In C, you need a <code>close</code> on every path out of the function, and you have to remember it each time you add a new one.</p>
+<h2 id="raii">RAII<a class="anchor" href="#raii" aria-label="Link to this section">#</a></h2>
+<p>C++ has destructors, which run automatically when an object goes out of scope. So we can put the file descriptor in a class and let the destructor close it. This is called <strong>RAII</strong> (Resource Acquisition Is Initialisation), and it&#39;s the same idea behind <code>std::vector</code> freeing its memory and <code>std::lock_guard</code> releasing its lock.</p>
+<figure class="code" data-lang="C++"><pre><code class="language-cpp"><span class="tok-k">class</span> <span class="tok-t">Socket</span> {
+<span class="tok-k">public</span>:
+  <span class="tok-t">Socket</span>() {
+    fd_ = ::<span class="tok-f">socket</span>(<span class="tok-t">AF_INET</span>, <span class="tok-t">SOCK_DGRAM</span>, <span class="tok-n">0</span>);
+    <span class="tok-k">if</span> (fd_ == -<span class="tok-n">1</span>) {
+      <span class="tok-k">throw</span> <span class="tok-t">std::system_error</span>(errno, <span class="tok-t">std::generic_category</span>(), <span class="tok-s">&quot;socket&quot;</span>);
+    }
+  }
+
+  ~<span class="tok-t">Socket</span>() {
+    <span class="tok-k">if</span> (fd_ != -<span class="tok-n">1</span>) {
+      <span class="tok-f">close</span>(fd_);
+    }
+  }
+
+  <span class="tok-c">// Lets the old C functions use the number.</span>
+  <span class="tok-k">int</span> <span class="tok-f">fd</span>() <span class="tok-k">const</span> <span class="tok-k">noexcept</span> { <span class="tok-k">return</span> fd_; }
+
+<span class="tok-k">private</span>:
+  <span class="tok-k">int</span> fd_{-<span class="tok-n">1</span>};
+};</code></pre></figure>
+<p>Now every way out of the function closes the socket, including an exception thrown halfway through:</p>
+<div data-widget="exits"><span class="widget__label">loading exits…</span></div>
+<p>The object only holds an <code>int</code>, so it takes up no more room than the file descriptor did on its own.</p>
+<p>One thing to watch for is that you shouldn&#39;t call <code>close</code> yourself anymore. I left a <code>close(socket.fd())</code> in the receiver after switching it over, which meant the same number got closed twice.</p>
+<h2 id="copying-and-moving">Copying and moving<a class="anchor" href="#copying-and-moving" aria-label="Link to this section">#</a></h2>
+<p>The class above has a problem. C++ gives it a copy constructor by default, and copying a <code>Socket</code> just copies the number. Both objects then think they own socket 3, and both will close it.</p>
+<p>The second <code>close</code> might only fail. But the kernel reuses descriptors, so by then 3 could be a different socket that you&#39;ve just opened, and you&#39;d be closing that one.</p>
+<p>A socket should have one owner, so we delete the copies:</p>
+<figure class="code" data-lang="C++"><pre><code class="language-cpp"><span class="tok-t">Socket</span>(<span class="tok-k">const</span> <span class="tok-t">Socket</span> &amp;) = <span class="tok-k">delete</span>;
+<span class="tok-t">Socket</span> &amp;<span class="tok-k">operator</span>=(<span class="tok-k">const</span> <span class="tok-t">Socket</span> &amp;) = <span class="tok-k">delete</span>;</code></pre></figure>
+<p>Trying to copy one is now a compile error. In C this would&#39;ve been a comment asking people to be careful.</p>
+<p>We might still want to hand a socket over, say to return it from a function. That&#39;s what <strong>move semantics</strong> are for. The new object takes the number, and the old one is left with -1 so its destructor does nothing.</p>
+<figure class="code" data-lang="C++"><pre><code class="language-cpp"><span class="tok-t">Socket</span>(<span class="tok-t">Socket</span> &amp;&amp;other) <span class="tok-k">noexcept</span> : <span class="tok-f">fd_</span>(<span class="tok-t">std::exchange</span>(other.fd_, -<span class="tok-n">1</span>)) {}</code></pre></figure>
+<p><code>std::exchange</code> sets <code>other.fd_</code> to -1 and returns what it used to be.</p>
+<p>Move assignment is harder, because the object on the left might already have a socket open. This was my first attempt:</p>
+<figure class="code" data-lang="C++"><pre><code class="language-cpp"><span class="tok-t">Socket</span> &amp;<span class="tok-k">operator</span>=(<span class="tok-t">Socket</span> &amp;&amp;other) <span class="tok-k">noexcept</span> {
+  <span class="tok-k">if</span> (<span class="tok-k">this</span> == &amp;other)
+    <span class="tok-k">return</span> *<span class="tok-k">this</span>;
+  <span class="tok-k">if</span> (fd_ == -<span class="tok-n">1</span>) {
+    <span class="tok-f">close</span>(fd_);
+  }
+  <span class="tok-t">std::exchange</span>(other.fd_, -<span class="tok-n">1</span>);
+  <span class="tok-k">return</span> *<span class="tok-k">this</span>;
+}</code></pre></figure>
+<p>There are two bugs in it. You can step through <code>a = std::move(b)</code> to see what they do:</p>
+<div data-widget="moveassign"><span class="widget__label">loading moveassign…</span></div>
+<p>The <code>if</code> is the wrong way around, so the old socket never gets closed. And I ignored what <code>std::exchange</code> returned, so the new socket is lost. The body should be:</p>
+<figure class="code" data-lang="C++"><pre><code class="language-cpp"><span class="tok-k">if</span> (fd_ != -<span class="tok-n">1</span>) {
+  <span class="tok-f">close</span>(fd_);
+}
+fd_ = <span class="tok-t">std::exchange</span>(other.fd_, -<span class="tok-n">1</span>);
+<span class="tok-k">return</span> *<span class="tok-k">this</span>;</code></pre></figure>
+<h2 id="exceptions-instead-of-return-codes">Exceptions instead of return codes<a class="anchor" href="#exceptions-instead-of-return-codes" aria-label="Link to this section">#</a></h2>
+<p>The constructor throws if the socket can&#39;t be opened. A constructor has no return value, so it can&#39;t give you a -1 to check, and throwing means you never end up holding a <code>Socket</code> that doesn&#39;t work.</p>
+<p><code>std::system_error</code> takes the <code>errno</code> value and a label, and its <code>what()</code> gives you the same kind of message as <code>perror</code>.</p>
+<p>Something has to catch it. My first try put only the socket inside the <code>try</code>:</p>
+<figure class="code" data-lang="C++"><pre><code class="language-cpp"><span class="tok-k">try</span> {
+  <span class="tok-t">Socket</span> socket;
+} <span class="tok-k">catch</span> (<span class="tok-k">const</span> <span class="tok-t">std::system_error</span> &amp;e) {
+  <span class="tok-t">std::cerr</span> &lt;&lt; e.<span class="tok-f">what</span>() &lt;&lt; <span class="tok-s">&#39;\n&#39;</span>;
+  <span class="tok-k">return</span> <span class="tok-n">1</span>;
+}</code></pre></figure>
+<p>The socket goes out of scope at the end of the <code>try</code>, so it&#39;s closed before you can use it. I ended up moving the whole program into a <code>run()</code> function:</p>
+<figure class="code" data-lang="C++"><pre><code class="language-cpp"><span class="tok-k">int</span> <span class="tok-f">main</span>() {
+  <span class="tok-k">try</span> {
+    <span class="tok-k">return</span> <span class="tok-f">run</span>();
+  } <span class="tok-k">catch</span> (<span class="tok-k">const</span> <span class="tok-t">std::system_error</span> &amp;e) {
+    <span class="tok-t">std::cerr</span> &lt;&lt; e.<span class="tok-f">what</span>() &lt;&lt; <span class="tok-s">&#39;\n&#39;</span>;
+    <span class="tok-k">return</span> <span class="tok-n">1</span>;
+  }
+}</code></pre></figure>
+<h2 id="c-and-c-side-by-side">C and C++ side by side<a class="anchor" href="#c-and-c-side-by-side" aria-label="Link to this section">#</a></h2>
+<p>The networking is all C. This is what changed around it:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>C</th>
+<th>C++</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Closing the socket</td>
+<td><code>close</code> on every path</td>
+<td>Destructor</td>
+</tr>
+<tr>
+<td>Two owners by accident</td>
+<td>Compiles, and closes twice</td>
+<td>Won&#39;t compile</td>
+</tr>
+<tr>
+<td>Handing a socket over</td>
+<td>Copy the <code>int</code> and be careful</td>
+<td>Move it</td>
+</tr>
+<tr>
+<td>Failing to open</td>
+<td>Check for -1</td>
+<td>Exception</td>
+</tr>
+<tr>
+<td>Buffer</td>
+<td>Array and a separate size</td>
+<td><code>std::array</code> knows its size</td>
+</tr>
+</tbody></table>
+<p>If I had to pick one, it&#39;d be the destructor. The other rows are mostly there to make sure it runs exactly once per socket.</p>
+<h2 id="whats-next">What&#39;s next<a class="anchor" href="#whats-next" aria-label="Link to this section">#</a></h2>
+<p>So far we can send &quot;hello&quot; to ourselves. Real packets from an exchange have a header and several messages packed together, so part 2 will be about decoding those. After that we can start working out when one has gone missing.</p>
+<h2 id="references">References<a class="anchor" href="#references" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><a href="https://man7.org/linux/man-pages/man2/recvfrom.2.html">recvfrom(2)</a> and <a href="https://man7.org/linux/man-pages/man7/udp.7.html">udp(7)</a>, Linux manual pages</li>
+<li><a href="https://en.cppreference.com/w/cpp/language/raii">cppreference: RAII</a></li>
+<li><a href="https://en.cppreference.com/w/cpp/utility/exchange">cppreference: std::exchange</a></li>
+<li><a href="https://www.asxonline.com/content/dam/asxonline/public/documents/asx-trade-refresh-manuals/asx-trade-itch-message-specification.pdf">ASX Trade ITCH specification</a></li>
+</ul>
+</div>
+        <footer class="post__end">
+          <div class="author">
+            <div>
+              <p>I’m Yashwanth. I study computer science and statistics at UNSW Sydney and write about algorithms, C++, statistics and markets. If something here is wrong or could be clearer, I’d like to hear about it.</p>
+              <p class="btn-row"><a class="btn btn--primary" data-mail data-subject="Re: LACUNA Part 1: Sockets in C++" href="../../">Reply by email</a><a class="btn" href="../../blog/">All posts</a><a class="btn" data-owner href="../../write/?edit=content%2Fblog%2F2027-01-01-lacuna-part-1-sockets-in-cpp.md">Edit this post</a></p>
+            </div>
+          </div>
+          <nav class="pager" aria-label="More posts"><a class="pager__prev" href="../../blog/whats-inside-a-hash-map/"><small>Older</small><b>What&#39;s Inside a Hash Map</b><span>How they handle collisions, and what happens when they fill up</span></a></nav>
+          <details class="cite"><summary>Cite this post</summary><pre>@misc{madan2027lacuna,
+  author = {Yashwanth Madan},
+  title  = {LACUNA Part 1: Sockets in C++},
+  year   = {2027},
+  note   = {https://yashisacoder.github.io/YashIsACoder/blog/lacuna-part-1-sockets-in-cpp/}
+}</pre></details>
+        </footer>
+      </article>
+    </div>
+  </main>
+  <footer class="wrap site-foot">
+    <a data-mail data-show href="../../">Email me</a>
+    <span class="site-foot__links">
+      <a href="https://github.com/YashIsACoder" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/yashwanth-madan-7ab57b282" rel="noopener">LinkedIn</a>
+      <a href="../../cv.pdf">CV</a>
+      <a href="../../courses/">Courses</a>
+      <a href="../../feed.xml">RSS</a>
+    </span>
+    <span class="theme" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+    </span>
+  </footer>
+</body>
+</html>

@@ -47,7 +47,7 @@ Course reviews (in `content/courses/`) also take `course: COMP3331`, `term: 2026
 | fenced code with `cpp`, `python`, `js` or `bash` | highlighted code |
 | `## Heading` | a section, listed in the side table of contents |
 | `[^1]` and `[^1]: text` | footnotes |
-| `::: widget paired-draws seed=7 trials=8` | a live widget. The list is in `docs/assets/js/posts.js`; the FFT and hash map posts' figures are in `fftlab.js` and `hashlab.js` beside it |
+| `::: widget paired-draws seed=7 trials=8` | a live widget. The list is in `docs/assets/js/posts.js`; the FFT and hash map posts' figures are in `fftlab.js` and `hashlab.js`, and the LACUNA ones in `socketlab.js`, beside it |
 | fenced code with `mermaid` | a diagram (flowchart, sequence, class, state, gantt, pie), drawn in the site's colours and redrawn for dark mode |
 | `![description](assets/posts/<post>/<file>.webp)` | an image. In `/write/`, paste or drop one and it uploads, resizes to 1600 px and links itself |
 | `![description](assets/… "Caption")` | an image with a caption underneath |

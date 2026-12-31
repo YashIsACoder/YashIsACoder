@@ -165,7 +165,18 @@ function probes() {
     + [3, 4, 5].map((i) => `<path d="${hop(i)}" stroke="${C.coral}" stroke-width="6" stroke-linecap="round" fill="none"/>`).join('') + `<rect x="${x(6)}" y="${y}" width="${w}" height="${w}" rx="8" fill="${C.coral}"/>`, 'art art--low', '', 'probes');
 }
 
+// packets on their way from one socket to another, with one missing: the gap
+// LACUNA is named after
+function gap() {
+  // on a slope, so the lead cover's title has room under the first socket
+  const w = 58, x = (i) => 122 + i * 84, y = (cx) => 84 + ((cx - 56) / 528) * 250;
+  const end = (cx) => `<circle cx="${cx}" cy="${y(cx)}" r="42" fill="none" stroke="${C.white}" stroke-width="5"/><circle cx="${cx}" cy="${y(cx)}" r="13" fill="${C.white}"/>`;
+  const packets = [0, 1, 2, 3, 4].map((i) => `<rect x="${x(i)}" y="${f(y(x(i) + w / 2) - w / 2)}" width="${w}" height="${w}" rx="8" ${i === 2 ? `fill="none" stroke="${C.coral}" stroke-width="5" stroke-dasharray="11 9"` : `fill="${C.mid}"`}/>`).join('');
+  return svg(640, 420, '', end(56) + packets + end(584), 'art art--low', '', 'gap');
+}
+
 const COVERS = {
+  'lacuna-part-1-sockets-in-cpp': [blue, gap],
   'whats-inside-a-hash-map': [night, probes],
   'fast-fourier-transform-for-algorithms': [night, squares],
   'to-push-or-to-emplace': [pale, blocks],

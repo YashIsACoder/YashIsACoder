@@ -774,6 +774,49 @@ button.lab__col:hover .lab__x { color: var(--ink); }
   .stack:not(.stack--8) .slots__i { font-size: 11px; }
   .store .lab__cell { min-width: 34px; }
 }
+/* the LACUNA socket post (socketlab.js) */
+.lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.lane { display: flex; flex-direction: column; min-height: 176px; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg); transition: border-color .2s; }
+.lane.is-off { border-style: dashed; }
+.lane.is-lost { border: 1px dashed var(--warm); }
+.lane.is-lost .lane__n { color: var(--warm); }
+.lane__h { font-weight: 600; }
+.lane__n { font-size: 14.5px; line-height: 1.4; color: var(--ink-2); }
+.lane__c { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; margin-top: 12px; }
+.lane .lab__cell { min-width: 58px; min-height: 36px; font-size: 15px; }
+.prose .lane__sum { margin: 12px 0 0; font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.slots--buf { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.prose .lab__out { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 14px 0 0; min-height: 3.2em; font-size: 15px; color: var(--ink-2); }
+.lab__out code { flex: 1; min-width: 200px; }
+.an__box { fill: var(--bg); stroke: var(--line-2); stroke-width: 1.5; transition: stroke .2s, fill .2s; }
+.an__box.is-on { fill: var(--band); stroke: var(--accent); }
+.an__box.is-off { stroke-dasharray: 5 5; }
+.an__box.is-no { stroke: var(--warm); }
+.an__dot { fill: var(--accent); } .an__dot.is-no { fill: var(--warm); }
+.lab__t.is-no { fill: var(--warm); font-weight: 600; }
+.lab__wire.is-blue { stroke: var(--accent); stroke-width: 2.5; }
+.an__pkt rect { fill: var(--accent); } .an__pkt text { fill: var(--accent-ink); font-size: 15px; font-weight: 600; }
+.an__fd { fill: var(--line); } .an__fd.is-std { fill: var(--ink-3); } .an__fd.is-leak { fill: var(--warm); } .an__fd.is-open { fill: var(--accent); }
+.trace { margin: 0 0 16px; padding: 0; list-style: none; }
+.prose .trace li { margin: 0; padding: 5px 12px; border-left: 3px solid var(--line-2); }
+.prose .trace li.is-now { border-color: var(--warm); background: color-mix(in srgb, var(--warm) 14%, var(--bg)); }
+.trace--exits li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.prose .trace--exits li.is-ran { border-color: var(--accent); }
+.trace--exits code { white-space: pre-wrap; }
+.trace--exits .is-skip code { opacity: .5; }
+.trace__n { font-size: 14px; color: var(--ink-2); }
+.owns { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 24px; }
+.own { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.own > :first-child:not(.lab__cell) { min-width: 4.4em; }
+.own .is-wide { padding: 0 12px; }
+@media (max-width: 560px) {
+  .lanes { grid-template-columns: minmax(0, 1fr); }
+  .lane { min-height: 0; }
+  .lane__c { min-height: 36px; }
+  .slots--buf { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .diagram__svg:has(svg[aria-roledescription="sequence"]) { overflow-x: auto; }
+  .diagram__svg svg[aria-roledescription="sequence"] { min-width: 480px; }
+}
 .c-peach { color: var(--warm); }
 .c-blue { color: var(--accent); }
 

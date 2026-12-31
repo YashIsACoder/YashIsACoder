@@ -2,8 +2,8 @@
 // only). Delete asks once in the row, removes the Markdown file from the
 // repository, then follows the rebuild until the post is off the site.
 
-import { REPO, TOKEN_KEY, store, sitePath, githubDeleteUrl, deleteFile, followBuild, refreshPages, markGone, waitUntilGone } from './github.js?v=e0d67903';
-import { toast } from './site.js?v=e0d67903';
+import { REPO, TOKEN_KEY, store, sitePath, githubDeleteUrl, deleteFile, followBuild, refreshPages, markGone, waitUntilGone } from './github.js?v=805587a2';
+import { toast } from './site.js?v=805587a2';
 
 const base = new URL('../../', import.meta.url).href;   // the site root
 

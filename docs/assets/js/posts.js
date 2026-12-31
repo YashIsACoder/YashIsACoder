@@ -1,4 +1,4 @@
-import { renderDiagrams } from './diagrams.js?v=e0d67903';
+import { renderDiagrams } from './diagrams.js?v=805587a2';
 // yash.nvim — blog and course-review pages: live widgets, the scroll-aware
 // table of contents and the list filters.
 // A post asks for a widget with a line like:   ::: widget paired-draws seed=7 trials=8
@@ -29,8 +29,9 @@ const WIDGETS = {
 };
 // Bigger figures live in their own files and load only on the posts that use them.
 const LABS = [
-  [['poly-grid', 'poly-points', 'even-odd', 'roots', 'butterfly', 'sumset', 'slide', 'choices', 'wrap'], async () => (await import('./fftlab.js?v=e0d67903')).FFT],
-  [['spread', 'chain', 'probe', 'tombstone', 'load', 'robin', 'cuckoo', 'swiss', 'perfect', 'pays', 'storage', 'demo'], async () => (await import('./hashlab.js?v=e0d67903')).HASH]
+  [['poly-grid', 'poly-points', 'even-odd', 'roots', 'butterfly', 'sumset', 'slide', 'choices', 'wrap'], async () => (await import('./fftlab.js?v=805587a2')).FFT],
+  [['spread', 'chain', 'probe', 'tombstone', 'load', 'robin', 'cuckoo', 'swiss', 'perfect', 'pays', 'storage', 'demo'], async () => (await import('./hashlab.js?v=805587a2')).HASH],
+  [['same-port', 'trip', 'leak', 'journey', 'byteorder', 'leftovers', 'exits', 'moveassign'], async () => (await import('./socketlab.js?v=805587a2')).SOCKET]
 ];
 export function mountWidgets(root = document) {
   root.querySelectorAll('[data-widget]').forEach((el) => {
@@ -117,4 +118,4 @@ if (article) {
 }
 
 // Edit and Delete on the Blog and course review lists, for the owner.
-if (document.documentElement.classList.contains('is-owner') && document.querySelector('[data-delete]')) import('./owner.js?v=e0d67903');
+if (document.documentElement.classList.contains('is-owner') && document.querySelector('[data-delete]')) import('./owner.js?v=805587a2');
